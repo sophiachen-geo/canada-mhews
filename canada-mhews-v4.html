@@ -186,7 +186,7 @@
   </div>
 </div>
 <div class="canvas-wrap" id="canvas-wrap">
-  <svg class="diagram" id="diagram" viewBox="0 0 1600 2200" preserveAspectRatio="xMidYMid meet">
+  <svg class="diagram" id="diagram" viewBox="0 0 1600 1990" preserveAspectRatio="xMidYMid meet">
     <defs>
       <marker id="arrow-AUTH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08b5a"/></marker>
       <marker id="arrow-DATA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d8a7c"/></marker>
@@ -279,8 +279,8 @@ const BANDS = [
   {id:'4',  label:'4 · Provincial & Territorial', y0:925, y1:1380},
   {id:'5',  label:'5 · Sub-national & Indigenous Operational', y0:1395, y1:1530},
   {id:'6',  label:'6 · Municipal EM', y0:1545, y1:1635},
-  {id:'7',  label:'7 · Dissemination', y0:1650, y1:1980},
-  {id:'8',  label:'8 · End Users', y0:1995, y1:2150},
+  {id:'7',  label:'7 · Dissemination Channels', y0:1650, y1:1800},
+  {id:'8',  label:'8 · End Users', y0:1815, y1:1970},
 ];
 
 /* ---------- NODES ----------
@@ -501,46 +501,26 @@ const MUNI = [
 ];
 MUNI.forEach(m => NODES.push(Object.assign({}, m, {w:150, h:44, pillar:'resp', isPill:true, mandate:'Municipal emergency management office.'})));
 
-/* ---- Band 7: Dissemination ---- */
+/* ---- Band 7: Dissemination channels (structural — no named broadcasters/carriers) ---- */
 NODES.push(
-  /* core */
-  {id:'NAAD',    en:'NAAD', fr:'ADNA', code:'National Alert Aggregation & Disseminator', x:50,   y:1680, w:200, h:60, pillar:'diss', mandate:'NAAD-feed CAP-CP aggregation; operated by Pelmorex.'},
-  {id:'ALERTRDY',en:'Alert Ready / En Alerte', fr:'En Alerte / Alert Ready', code:'Public brand · WPAS umbrella', x:270,  y:1680, w:220, h:60, pillar:'diss', mandate:'Public brand of the wireless-public-alerting system.'},
-  {id:'WPAS',    en:'WPAS', fr:'SAP-SF', code:'Wireless Public Alerting · CRTC mandate', x:510,  y:1680, w:200, h:60, pillar:'diss', mandate:'CRTC-mandated wireless emergency alerting system.'},
-  /* broadcasters */
-  {id:'CBC',     en:'CBC / Radio-Canada', fr:'CBC / Radio-Canada', code:'Public broadcaster', x:50,   y:1760, w:200, h:60, pillar:'diss', mandate:'Public broadcaster — radio/TV alert relay.'},
-  {id:'BELL',    en:'Bell Media', fr:'Bell Média', code:'CTV · iHeartRadio', x:270,  y:1760, w:150, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
-  {id:'ROGERS',  en:'Rogers', fr:'Rogers', code:'Citytv · sportsnet · radio', x:440,  y:1760, w:140, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
-  {id:'CORUS',   en:'Corus', fr:'Corus', code:'Global · radio', x:600,  y:1760, w:120, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
-  {id:'QMI',     en:'Quebecor / TVA', fr:'Quebecor / TVA', code:'TVA · LCN', x:740,  y:1760, w:160, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS (Quebec).'},
-  {id:'STG',     en:'Stingray', fr:'Stingray', code:'Radio chain', x:920,  y:1760, w:120, h:60, pillar:'diss', mandate:'Radio chain carrying WPAS.'},
-  {id:'TWN',     en:'The Weather Network / MétéoMédia', fr:'MétéoMédia / The Weather Network', code:'Pelmorex-owned weather network', x:1060, y:1760, w:240, h:60, pillar:'diss', mandate:'Specialty weather channels — Pelmorex-owned.'},
-  /* carriers */
-  {id:'TELUS',   en:'Telus', fr:'Telus', code:'Carrier', x:50,   y:1840, w:90,  h:54, pillar:'diss', mandate:'Wireless carrier — WPAS LTE/5G broadcast.'},
-  {id:'BELLC',   en:'Bell Mobility', fr:'Bell Mobilité', code:'Carrier', x:150,  y:1840, w:110, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
-  {id:'ROGERSC', en:'Rogers Wireless', fr:'Sans fil Rogers', code:'Carrier', x:270,  y:1840, w:130, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
-  {id:'VIDC',    en:'Vidéotron', fr:'Vidéotron', code:'Carrier (QC)', x:410,  y:1840, w:110, h:54, pillar:'diss', mandate:'Wireless carrier (QC) — WPAS.'},
-  {id:'SASKT',   en:'SaskTel', fr:'SaskTel', code:'Carrier (SK)', x:530,  y:1840, w:100, h:54, pillar:'diss', mandate:'Wireless carrier (SK) — WPAS.'},
-  {id:'EASTL',   en:'Eastlink', fr:'Eastlink', code:'Carrier', x:640,  y:1840, w:100, h:54, pillar:'diss', mandate:'Wireless carrier (Atlantic) — WPAS.'},
-  {id:'FREED',   en:'Freedom Mobile', fr:'Freedom Mobile', code:'Carrier', x:750,  y:1840, w:120, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
-  /* marine / aviation channels */
-  {id:'CMB',     en:'CCG Continuous Marine Broadcast', fr:'GCC Diffusion maritime continue', code:'VHF Ch.21/83/16 · NAVTEX', x:890,  y:1840, w:240, h:60, pillar:'diss', mandate:'Continuous marine broadcast on VHF & NAVTEX.'},
-  {id:'FIC',     en:'NAV CANADA FICs', fr:'CIV NAV CANADA', code:'Kamloops · Edmonton · London · Québec', x:1140, y:1840, w:240, h:60, pillar:'diss', mandate:'Flight Information Centres broadcasting AIRMET/SIGMET.'},
-  /* Indigenous parallel */
-  {id:'CFM',     en:'Indigenous community FM', fr:'Radios FM autochtones', code:'Community-licensed FM', x:50,   y:1910, w:230, h:54, pillar:'diss', mandate:'Indigenous community FM stations — local alert relay.'},
-  {id:'SATPHN',  en:'Satellite phone trees', fr:'Chaînes téléphoniques satellites', code:'Iridium / Inmarsat', x:290,  y:1910, w:200, h:54, pillar:'diss', mandate:'Last-resort comms during outages in remote communities.'},
-  {id:'NANPOL',  en:'NAN Police / Tribal Police', fr:'Police NAN / police tribale', code:'Door-to-door notification', x:500,  y:1910, w:230, h:54, pillar:'diss', mandate:'Door-to-door / radio notification in NAN territory.'},
+  {id:'NAAD',    en:'NAAD / Pelmorex', fr:'ADNA / Pelmorex', code:'CAP-CP aggregator · live 2010', x:60,   y:1710, w:180, h:64, pillar:'diss', mandate:'CAP-CP aggregation backbone. Pelmorex operates under CRTC framework. Live June 2010; Alert Ready brand since 31 Mar 2015.'},
+  {id:'ALERTRDY',en:'Alert Ready / En Alerte', fr:'En Alerte / Alert Ready', code:'Public brand of NPAS', x:260,  y:1710, w:180, h:64, pillar:'diss', mandate:'Public-facing brand of NPAS. Twice-yearly tests under CRTC 2019-239.'},
+  {id:'WPAS',    en:'WPAS · LTE Cell Broadcast', fr:'SAP-SF · diffusion cellulaire', code:'CRTC 2017-91 · live 21 Apr 2018', x:460,  y:1710, w:200, h:64, pillar:'diss', mandate:'Wireless Public Alerting via LTE Cell Broadcast (ATIS 0700021). Mandatory for all wireless carriers.'},
+  {id:'BROADCAST',en:'Broadcast · radio · TV · cable · sat', fr:'Radio · télé · câble · satellite', code:'CRTC 2014-444 · live 31 Mar 2015', x:680,  y:1710, w:220, h:64, pillar:'diss', mandate:'OTA radio/TV + cable/satellite BDUs — mandatory NAAD distributors. CBC/SRC, private broadcasters, Pelmorex’s own TWN/MétéoMédia.'},
+  {id:'CMB',     en:'CCG Continuous Marine Bcast', fr:'GCC Diffusion maritime continue', code:'VHF Ch.16 · NAVTEX · SafetyNET', x:920,  y:1710, w:220, h:64, pillar:'diss', mandate:'CCG MCTS marine broadcast: VHF Ch.16 + 2182 kHz + NAVTEX 518 kHz / 490 kHz FR + SafetyNET (Inmarsat-C) / SafetyCast (Iridium).'},
+  {id:'FIC',     en:'NAV CANADA FICs', fr:'CIV de NAV CANADA', code:'Kamloops · Edmonton · London · Québec', x:1160, y:1710, w:200, h:64, pillar:'diss', mandate:'Flight Information Centres deliver SIGMET / AIRMET / VAA / PIREPs to pilots via 1-866-WXBRIEF / GOMÉTÉO.'},
+  {id:'INDIG_CH',en:'Indigenous parallel channels', fr:'Canaux parallèles autochtones', code:'Comm. FM · NAPS · hamlet VHF · sat', x:1380, y:1710, w:200, h:64, pillar:'diss', mandate:'Community FM, NAN Police door-to-door, hamlet HF/VHF, satellite phone trees — last-mile where Alert Ready coverage is degraded.'},
 );
 
 /* ---- Band 8: End Users ---- */
 NODES.push(
-  {id:'PUBLIC',  en:'General public', fr:'Grand public', x:50,  y:2010, w:200, h:60, pillar:'resp', mandate:'Receivers of Alert Ready & multi-channel alerting.'},
-  {id:'INDIG',   en:'Indigenous & remote communities', fr:'Communautés autochtones et éloignées', x:270, y:2010, w:240, h:60, pillar:'resp', mandate:'Communities with parallel/dedicated alerting channels.'},
-  {id:'EEWTP',   en:'EEW Technical Partners', fr:'Partenaires techniques A-PSS', code:'Transit · hospitals · gas/elec · bridges · school boards', x:530, y:2010, w:240, h:76, pillar:'resp', mandate:'Critical infrastructure receiving EEW alerts directly.'},
-  {id:'MARINERS',en:'Mariners', fr:'Marins', x:790, y:2010, w:120, h:60, pillar:'resp', mandate:'Receivers of NAVWARN/CMB/SOLAS messaging.'},
-  {id:'PILOTS',  en:'Pilots & ATC', fr:'Pilotes & ATC', x:930, y:2010, w:140, h:60, pillar:'resp', mandate:'Receivers of SIGMET/AIRMET/VAA messages.'},
-  {id:'FRRESP',  en:'First responders', fr:'Premiers répondants', x:1090, y:2010, w:170, h:60, pillar:'resp', mandate:'Police/fire/EMS using SITREP feedback loop.'},
-  {id:'INDUSTRY',en:'Industry / CI operators', fr:'Industrie / Infrastructure essentielle', x:1280, y:2010, w:230, h:60, pillar:'resp', mandate:'Critical infrastructure operators (energy, transport, telco).'},
+  {id:'PUBLIC',  en:'General public', fr:'Grand public', x:50,  y:1840, w:200, h:60, pillar:'resp', mandate:'Receivers of Alert Ready / WPAS / broadcast / multi-channel alerting.'},
+  {id:'INDIG',   en:'Indigenous & remote communities', fr:'Communautés autochtones et éloignées', x:270, y:1840, w:240, h:60, pillar:'resp', mandate:'Communities relying on parallel channels where Alert Ready coverage is degraded (~42% of wildfire-related evacuees nationally).'},
+  {id:'EEWTP',   en:'EEW Technical Partners', fr:'Partenaires techniques A-PSS', code:'Transit · hospitals · gas/elec · bridges · school boards', x:530, y:1840, w:240, h:76, pillar:'resp', mandate:'Critical infrastructure receiving EEW alerts directly at M≥4/MMI≥III for automated protective actions.'},
+  {id:'MARINERS',en:'Mariners', fr:'Marins', x:790, y:1840, w:120, h:60, pillar:'resp', mandate:'Commercial / fishing / recreational mariners receiving NAVWARN / CMB / SOLAS messaging.'},
+  {id:'PILOTS',  en:'Pilots & ATC', fr:'Pilotes & ATC', x:930, y:1840, w:140, h:60, pillar:'resp', mandate:'Civil + commercial aviation; receivers of SIGMET / AIRMET / VAA via NAV CANADA FICs and ATS.'},
+  {id:'FRRESP',  en:'First responders', fr:'Premiers répondants', x:1090, y:1840, w:170, h:60, pillar:'resp', mandate:'Police / fire / EMS — feedback loop via SITREPs into provincial EMOs and GOC.'},
+  {id:'INDUSTRY',en:'Industry / CI operators', fr:'Industrie / infrastructure essentielle', x:1280, y:1840, w:230, h:60, pillar:'resp', mandate:'Energy, transport, telco critical-infrastructure operators.'},
 );
 
 /* ---------- CONNECTIONS ----------
@@ -653,24 +633,13 @@ const CONNECTIONS = [
   {f:'NAVCAN',t:'PILOTS',type:'ALERT',chains:['E'], src:'SIGMET/AIRMET to aviation users'},
   {f:'TC',   t:'NAVCAN', type:'AUTH', chains:['E'], src:'TC regulator of NAV CANADA'},
   {f:'TC',   t:'CCG-MCTS',type:'AUTH',chains:['D'],src:'TC marine safety regulator'},
-  {f:'CRTC', t:'WPAS',   type:'AUTH', chains:['A','B','C','F','G'], src:'CRTC WPAS mandate'},
-  {f:'WPAS', t:'BELLC',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'TELUS',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'ROGERSC',type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'VIDC',   type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'SASKT',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'EASTL',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'WPAS', t:'FREED',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
-  {f:'NAAD', t:'ALERTRDY',type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD-feed → Alert Ready brand'},
-  {f:'ALERTRDY',t:'WPAS',type:'ALERT',chains:['A','B','C','F','G'], src:'Alert Ready → WPAS'},
-  {f:'ALERTRDY',t:'CBC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → CBC/SRC broadcast'},
-  {f:'ALERTRDY',t:'BELL',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Bell Media'},
-  {f:'ALERTRDY',t:'ROGERS',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Rogers'},
-  {f:'ALERTRDY',t:'CORUS',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Corus/Global'},
-  {f:'ALERTRDY',t:'QMI', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → Quebecor/TVA'},
-  {f:'ALERTRDY',t:'STG', type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Stingray'},
-  {f:'ALERTRDY',t:'TWN', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → TWN/MétéoMédia'},
-  {f:'PEL',  t:'NAAD',   type:'AUTH', chains:['A','B','C','F','G','H'], src:'Pelmorex operates NAAD'},
+  {f:'CRTC', t:'WPAS',     type:'AUTH', chains:['A','B','C','F','G'], src:'CRTC Telecom Regulatory Policy 2017-91 — wireless service providers mandatory since 21 Apr 2018'},
+  {f:'CRTC', t:'BROADCAST',type:'AUTH', chains:['A','B','C','F','G','H'], src:'CRTC Broadcasting Order 2014-444 (with 2014-445/446/447/448) — mandatory broadcaster/BDU participation since 31 Mar 2015'},
+  {f:'CRTC', t:'NAAD',     type:'AUTH', chains:['A','B','C','F','G','H'], src:'CRTC governance of Pelmorex NAAD operation'},
+  {f:'NAAD', t:'ALERTRDY', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD-feed → Alert Ready / En Alerte public brand'},
+  {f:'ALERTRDY',t:'WPAS',     type:'ALERT',chains:['A','B','C','F','G'], src:'Alert Ready → WPAS LTE Cell Broadcast (ATIS 0700021)'},
+  {f:'ALERTRDY',t:'BROADCAST',type:'ALERT',chains:['A','B','C','F','G','H'], src:'Alert Ready → mandatory broadcasters / BDUs (CBC/SRC, Bell/Rogers/Corus/Quebecor/Stingray, Pelmorex TWN/MétéoMédia)'},
+  {f:'PEL',  t:'NAAD',     type:'AUTH', chains:['A','B','C','F','G','H'], src:'Pelmorex Communications Inc. operates NAAD System (live June 2010)'},
   {f:'CIFFC',t:'BC-BCWS',type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
   {f:'CIFFC',t:'AB-WF',  type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
   {f:'CIFFC',t:'SK-WF',  type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
@@ -740,24 +709,21 @@ const CONNECTIONS = [
   {f:'ON-SWFC',t:'CA-ON',   type:'AUTH', chains:['B'], src:'SWFC–Conservation Authorities'},
 
   /* Indigenous sub-national to PT/feds */
-  {f:'NAN',    t:'ON-EMO', type:'PEER', chains:['I','C'], src:'NAN–EMO ON joint command'},
-  {f:'NAN',    t:'ISC-REG',type:'PEER', chains:['I'],     src:'NAN–ISC ON regional EM'},
+  {f:'NAN',    t:'ON-EMO', type:'PEER', chains:['I','C'], src:'NAN Joint Command structure (since 2022) ↔ EMO ON'},
+  {f:'NAN',    t:'ISC-REG',type:'PEER', chains:['I'],     src:'NAN ↔ ISC Ontario Region (sac-isc.gc.ca/eng/1771600472528)'},
+  {f:'NAN',    t:'INDIG_CH',type:'AUTH',chains:['I','C'], src:'NAN deploys NAPS door-to-door + community FM relay'},
+  {f:'FNESS',  t:'INDIG_CH',type:'AUTH',chains:['I','C'], src:'FNESS community-level alert relay in BC FN territory'},
   {f:'FNESS',  t:'BC-EMCR',type:'PEER', chains:['I','C'], src:'FNESS–EMCR coord'},
   {f:'TCES',   t:'AB-AEMA',type:'PEER', chains:['I','C'], src:'TCES–AEMA coord'},
   {f:'SKFN',   t:'SK-SPSA',type:'PEER', chains:['I','C'], src:'SKFN–SPSA coord'},
   {f:'FNHA',   t:'BC-CDC', type:'HEALTH',chains:['H'],     src:'FNHA–BCCDC coord'},
 
   /* Dissemination to end users */
-  {f:'ALERTRDY',t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'Alert Ready public reception'},
-  {f:'WPAS',    t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G'], src:'WPAS public reception'},
-  {f:'CBC',     t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'CBC public reception'},
-  {f:'TWN',     t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'TWN public reception'},
-  {f:'CMB',     t:'MARINERS',type:'ALERT',chains:['D'], src:'CMB mariner reception'},
-  {f:'FIC',     t:'PILOTS', type:'ALERT',chains:['E'], src:'FIC pilot reception'},
-  {f:'CFM',     t:'INDIG',  type:'ALERT',chains:['A','I','C'], src:'Community FM relay'},
-  {f:'SATPHN',  t:'INDIG',  type:'ALERT',chains:['I'], src:'Sat-phone tree relay'},
-  {f:'NANPOL',  t:'INDIG',  type:'ALERT',chains:['I'], src:'NAN police door-to-door'},
-  {f:'EEW',     t:'INDUSTRY',type:'ALERT',chains:['F'], src:'EEW industrial partners'},
+  {f:'WPAS',    t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G'],     src:'WPAS LTE Cell Broadcast → handsets'},
+  {f:'BROADCAST',t:'PUBLIC',type:'ALERT',chains:['A','B','C','F','G','H'], src:'Mandatory broadcasters / BDUs → public TV, radio, cable, satellite'},
+  {f:'CMB',     t:'MARINERS',type:'ALERT',chains:['D'],                    src:'CMB → mariners (VHF Ch.16 + 2182 kHz + NAVTEX + SafetyNET / SafetyCast)'},
+  {f:'FIC',     t:'PILOTS', type:'ALERT',chains:['E'],                     src:'NAV CANADA FICs → pilots (SIGMET/AIRMET/VAA/PIREP)'},
+  {f:'INDIG_CH',t:'INDIG',  type:'ALERT',chains:['A','C','I'],             src:'Community FM, NAPS door-to-door, hamlet VHF, sat phone trees — degraded-reach last mile'},
 
   /* Feedback loops (sample) */
   {f:'M-MTL',   t:'QC-MSP', type:'FB', chains:['A','B'], src:'Montréal SITREP to MSP'},
@@ -1231,11 +1197,7 @@ document.querySelectorAll('.node').forEach(el=>{
   el.addEventListener('mouseenter', e=>{
     if(el.classList.contains('cluster')) return;
     const n = NODES_BY_ID[el.dataset.id]; if(!n) return;
-    tooltip.innerHTML =
-      '<strong>'+(n.en||'')+'</strong>'+
-      (n.fr?'<span class="fr">'+n.fr+'</span>':'')+
-      (n.code?'<span class="meta">'+n.code+'</span>':'')+
-      (n.mandate?'<span class="mandate">'+n.mandate+'</span>':'');
+    tooltip.innerHTML = '<strong>'+(n.en||'')+'</strong>';
     tooltip.style.display = 'block';
   });
   el.addEventListener('mousemove', e=>{
@@ -1305,7 +1267,7 @@ document.getElementById('legend-toggle').addEventListener('click', ()=>{
 /* ============================================================
    Pan & Zoom
    ============================================================ */
-let vb = {x:0, y:0, w:1600, h:2200};
+let vb = {x:0, y:0, w:1600, h:1990};
 function applyVB(){ svg.setAttribute('viewBox', vb.x+' '+vb.y+' '+vb.w+' '+vb.h); }
 
 let isPanning = false, panStart = null, vbStart = null;
@@ -1334,7 +1296,7 @@ svg.addEventListener('wheel', e=>{
   const factor = e.deltaY > 0 ? 1.12 : 0.89;
   vb.w *= factor; vb.h *= factor;
   vb.w = Math.max(200, Math.min(3200, vb.w));
-  vb.h = Math.max(275, Math.min(4400, vb.h));
+  vb.h = Math.max(275, Math.min(3980, vb.h));
   vb.x = px - (mx / r.width)  * vb.w;
   vb.y = py - (my / r.height) * vb.h;
   applyVB();
@@ -1353,7 +1315,7 @@ document.getElementById('zoom-out').addEventListener('click', ()=>{
   applyVB();
 });
 document.getElementById('zoom-fit').addEventListener('click', ()=>{
-  vb = {x:0,y:0,w:1600,h:2200}; applyVB();
+  vb = {x:0,y:0,w:1600,h:1990}; applyVB();
 });
 
 /* touch pan/zoom */
@@ -1379,7 +1341,7 @@ svg.addEventListener('touchmove', e=>{
     const px = vbStart.x + (mx / r.width) * vbStart.w;
     const py = vbStart.y + (my / r.height) * vbStart.h;
     vb.w = Math.max(200, Math.min(3200, vbStart.w * factor));
-    vb.h = Math.max(275, Math.min(4400, vbStart.h * factor));
+    vb.h = Math.max(275, Math.min(3980, vbStart.h * factor));
     vb.x = px - (mx / r.width) * vb.w;
     vb.y = py - (my / r.height) * vb.h;
     applyVB();
