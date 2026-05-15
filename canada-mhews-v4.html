@@ -1,0 +1,1398 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>Canada MHEWS — Verified Architecture (v4, 15 May 2026)</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,500;0,9..144,600;1,9..144,400&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#0f0f10;
+    --bg-2:#1a1a1c;
+    --bg-3:#222226;
+    --ink:#e8e4dc;
+    --ink-dim:#a8a39a;
+    --ink-mute:#6e6a62;
+    --copper:#c08552;
+    --copper-d:#8a5e3a;
+    --steel:#6b7d8c;
+    --sage:#5d8a7c;
+    --amber:#b08b5a;
+    --brick:#a06868;
+    --usblue:#4a6680;
+    --gov:#5a5a5a;
+    --health:#7a8a9c;
+    --fb:#5a5a5a;
+  }
+  *{box-sizing:border-box}
+  html,body{margin:0;padding:0;background:var(--bg);color:var(--ink);font-family:"Fraunces",serif;overflow:hidden;height:100vh;width:100vw}
+  body{display:flex;flex-direction:column}
+  .topbar{
+    display:flex;align-items:baseline;justify-content:space-between;
+    padding:14px 22px 10px 22px;border-bottom:1px solid #2a2a2d;
+    flex-shrink:0;gap:18px;flex-wrap:wrap;
+  }
+  .topbar h1{font-size:18px;font-weight:500;letter-spacing:.01em;margin:0;color:var(--ink)}
+  .topbar h1 .sub{color:var(--ink-mute);font-style:italic;font-size:13px;margin-left:10px;font-weight:400}
+  .topbar .stamp{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--ink-mute);letter-spacing:.05em}
+  .chips{display:flex;gap:6px;flex-wrap:wrap;align-items:center}
+  .chip{
+    font-family:"JetBrains Mono",monospace;font-size:10px;
+    background:var(--bg-2);border:1px solid #2f2f33;color:var(--ink-dim);
+    padding:5px 9px;border-radius:14px;cursor:pointer;user-select:none;
+    transition:all .15s ease;
+  }
+  .chip:hover{border-color:var(--copper-d);color:var(--ink)}
+  .chip.active{background:var(--copper);border-color:var(--copper);color:#1a1208;font-weight:500}
+  .chip.glossary-btn{margin-left:8px;background:#1f1a14;border-color:var(--copper-d);color:var(--copper)}
+  .chip.reset-btn{margin-left:4px}
+  .canvas-wrap{flex:1;position:relative;overflow:hidden;background:var(--bg)}
+  svg.diagram{display:block;width:100%;height:100%;cursor:grab;user-select:none}
+  svg.diagram.grabbing{cursor:grabbing}
+  /* Node text */
+  text{font-family:"Fraunces",serif;fill:var(--ink);pointer-events:none}
+  text.code{font-family:"JetBrains Mono",monospace;fill:var(--ink-dim)}
+  text.fr{font-style:italic;fill:var(--ink-dim)}
+  text.band-label{font-family:"Fraunces",serif;font-size:11px;fill:var(--ink-mute);letter-spacing:.18em;text-transform:uppercase}
+  /* Node rectangle base */
+  .node rect{transition:opacity .2s ease,stroke-width .2s ease}
+  .node{cursor:pointer}
+  .node.dim rect,.node.dim text{opacity:.22}
+  .node.dim{pointer-events:auto}
+  .node.highlight rect{stroke-width:2.5}
+  .node.highlight-pulse rect{animation:pulse 600ms ease-in-out 1}
+  @keyframes pulse{0%{stroke-width:1.5}50%{stroke-width:3.5}100%{stroke-width:2.5}}
+  /* connections */
+  .conn{fill:none;transition:opacity .2s ease;pointer-events:none}
+  .conn.dim{opacity:.06}
+  .conn.hi{opacity:1}
+  /* band separators */
+  .band-rule{stroke:#1f1f22;stroke-width:1;stroke-dasharray:2 4}
+  .band-bg{fill:#131316;opacity:.5}
+  /* tooltip */
+  .tooltip{
+    position:absolute;background:#0a0a0b;border:1px solid var(--copper-d);
+    padding:9px 12px;font-size:12px;color:var(--ink);
+    max-width:280px;pointer-events:none;border-radius:3px;
+    box-shadow:0 8px 24px rgba(0,0,0,.6);
+    z-index:50;font-family:"Fraunces",serif;
+  }
+  .tooltip strong{display:block;font-weight:500;margin-bottom:2px;color:var(--ink)}
+  .tooltip .fr{display:block;font-style:italic;color:var(--ink-dim);font-size:11px;margin-bottom:4px}
+  .tooltip .meta{display:block;font-family:"JetBrains Mono",monospace;color:var(--copper);font-size:9px;letter-spacing:.04em;margin-bottom:5px}
+  .tooltip .mandate{color:var(--ink-dim);font-size:11px;line-height:1.4}
+  /* detail panel */
+  .detail-panel{
+    position:absolute;top:14px;right:14px;width:360px;max-height:calc(100% - 28px);
+    background:#0a0a0b;border:1px solid var(--copper-d);border-radius:4px;
+    padding:16px 18px;font-family:"Fraunces",serif;font-size:13px;color:var(--ink);
+    overflow-y:auto;z-index:40;display:none;box-shadow:0 12px 36px rgba(0,0,0,.7);
+  }
+  .detail-panel.open{display:block}
+  .detail-panel h2{font-size:15px;font-weight:500;margin:0 0 2px 0;color:var(--ink);line-height:1.3}
+  .detail-panel .fr{font-style:italic;color:var(--ink-dim);font-size:12px;margin-bottom:6px;display:block}
+  .detail-panel .meta-line{font-family:"JetBrains Mono",monospace;font-size:10px;color:var(--copper);letter-spacing:.04em;margin-bottom:3px}
+  .detail-panel .mandate{font-size:12px;color:var(--ink-dim);line-height:1.5;margin:8px 0 12px 0;padding-bottom:10px;border-bottom:1px solid #2a2a2d}
+  .detail-panel h3{font-family:"Fraunces",serif;font-size:11px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--copper);margin:12px 0 6px 0}
+  .detail-panel .conn-row{font-size:11px;color:var(--ink-dim);margin:5px 0;line-height:1.4;border-left:2px solid #2a2a2d;padding-left:8px}
+  .detail-panel .conn-row.in{border-left-color:var(--sage)}
+  .detail-panel .conn-row.out{border-left-color:var(--copper)}
+  .detail-panel .conn-row .target{color:var(--ink);font-weight:500}
+  .detail-panel .conn-row .src{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--ink-mute);display:block;margin-top:2px}
+  .detail-panel .conn-row .chains{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--copper);margin-left:6px}
+  .detail-panel .close{
+    position:absolute;top:10px;right:12px;background:none;border:none;color:var(--ink-mute);
+    cursor:pointer;font-size:18px;font-family:"Fraunces",serif;
+  }
+  .detail-panel .close:hover{color:var(--ink)}
+  /* glossary */
+  .glossary-panel{
+    position:absolute;top:0;right:0;height:100%;width:380px;
+    background:#0a0a0b;border-left:1px solid var(--copper-d);
+    padding:16px 18px 16px 18px;font-family:"Fraunces",serif;
+    transform:translateX(100%);transition:transform .25s ease;z-index:60;
+    display:flex;flex-direction:column;
+  }
+  .glossary-panel.open{transform:translateX(0)}
+  .glossary-panel h2{font-size:15px;font-weight:500;margin:0 0 10px 0;color:var(--ink)}
+  .glossary-panel input{
+    width:100%;background:#1a1a1c;border:1px solid #2f2f33;color:var(--ink);
+    padding:7px 10px;font-family:"JetBrains Mono",monospace;font-size:12px;
+    border-radius:3px;margin-bottom:12px;outline:none;
+  }
+  .glossary-panel input:focus{border-color:var(--copper-d)}
+  .glossary-list{overflow-y:auto;flex:1;padding-right:6px}
+  .gloss-item{margin-bottom:10px;padding-bottom:8px;border-bottom:1px solid #1f1f22}
+  .gloss-item .acr{font-family:"JetBrains Mono",monospace;font-size:11px;color:var(--copper);font-weight:500;letter-spacing:.05em}
+  .gloss-item .en{font-size:12px;color:var(--ink);margin-top:2px}
+  .gloss-item .fr{font-size:11px;color:var(--ink-dim);font-style:italic;margin-top:1px}
+  .gloss-item .desc{font-size:11px;color:var(--ink-mute);margin-top:3px;line-height:1.4}
+  .glossary-panel .close{
+    position:absolute;top:10px;right:14px;background:none;border:none;color:var(--ink-mute);
+    cursor:pointer;font-size:20px;
+  }
+  /* legend (in-SVG) is just styled via inline attrs; the in-SVG legend is fixed-positioned by design */
+  .legend-html{
+    position:absolute;left:14px;bottom:14px;width:286px;
+    background:rgba(10,10,11,.92);border:1px solid #2a2a2d;border-radius:3px;
+    padding:12px 14px;font-family:"Fraunces",serif;font-size:11px;color:var(--ink-dim);
+    z-index:30;line-height:1.45;
+  }
+  .legend-html h3{font-size:10px;font-weight:500;letter-spacing:.16em;text-transform:uppercase;color:var(--copper);margin:0 0 6px 0}
+  .legend-html .sect{padding-bottom:8px;margin-bottom:8px;border-bottom:1px solid #2a2a2d}
+  .legend-html .sect:last-child{border-bottom:none;padding-bottom:0;margin-bottom:0}
+  .legend-html .row{display:flex;align-items:center;gap:8px;margin:3px 0}
+  .legend-html .swatch{display:inline-block;width:18px;height:10px;border-radius:2px;flex-shrink:0}
+  .legend-html .line{display:inline-block;width:24px;height:0;border-top-width:2px;border-top-style:solid;flex-shrink:0}
+  .legend-html .pill{display:inline-block;width:22px;height:12px;border:1px solid var(--steel);background:var(--bg-2);border-radius:6px;flex-shrink:0}
+  .legend-html .stamp{font-family:"JetBrains Mono",monospace;font-size:9px;color:var(--ink-mute);letter-spacing:.04em}
+  .legend-html .toggle{cursor:pointer;color:var(--ink-mute);font-family:"JetBrains Mono",monospace;font-size:9px;float:right}
+  .legend-html .toggle:hover{color:var(--copper)}
+  .legend-html.collapsed .body{display:none}
+  /* zoom controls */
+  .zoom-ctrl{
+    position:absolute;right:14px;bottom:14px;display:flex;flex-direction:column;gap:4px;z-index:30;
+  }
+  .zoom-ctrl button{
+    width:32px;height:32px;background:rgba(10,10,11,.92);border:1px solid #2a2a2d;
+    color:var(--ink-dim);font-family:"JetBrains Mono",monospace;font-size:14px;
+    cursor:pointer;border-radius:3px;
+  }
+  .zoom-ctrl button:hover{border-color:var(--copper-d);color:var(--copper)}
+  @media (max-width:900px){
+    .detail-panel{width:calc(100% - 28px)}
+    .glossary-panel{width:100%}
+    .legend-html{display:none}
+  }
+</style>
+</head>
+<body>
+<div class="topbar">
+  <h1>Canada MHEWS <span class="sub">Verified architecture — v4 audit, 15 May 2026</span></h1>
+  <div class="chips" id="chips">
+    <span class="chip" data-chain="A">A · Severe Weather</span>
+    <span class="chip" data-chain="B">B · Flood</span>
+    <span class="chip" data-chain="C">C · Wildfire</span>
+    <span class="chip" data-chain="D">D · Marine</span>
+    <span class="chip" data-chain="E">E · Aviation</span>
+    <span class="chip" data-chain="F">F · Tsunami/EQ</span>
+    <span class="chip" data-chain="G">G · Hurricane</span>
+    <span class="chip" data-chain="H">H · Heat</span>
+    <span class="chip" data-chain="I">I · FN Evac</span>
+    <span class="chip reset-btn" id="reset-btn">Reset</span>
+    <span class="chip glossary-btn" id="glossary-btn">Glossary</span>
+  </div>
+</div>
+<div class="canvas-wrap" id="canvas-wrap">
+  <svg class="diagram" id="diagram" viewBox="0 0 1600 2200" preserveAspectRatio="xMidYMid meet">
+    <defs>
+      <marker id="arrow-AUTH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08b5a"/></marker>
+      <marker id="arrow-DATA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d8a7c"/></marker>
+      <marker id="arrow-ALERT" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#a06868"/></marker>
+      <marker id="arrow-HEALTH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#7a8a9c"/></marker>
+      <marker id="arrow-FB" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5a5a5a"/></marker>
+      <marker id="diamond-PEER" viewBox="0 0 10 10" refX="5" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M5,0 L10,5 L5,10 L0,5 z" fill="#6b7d8c"/></marker>
+    </defs>
+    <g id="bands"></g>
+    <g id="connections"></g>
+    <g id="nodes"></g>
+  </svg>
+
+  <div class="legend-html" id="legend">
+    <h3>Legend <span class="toggle" id="legend-toggle">collapse</span></h3>
+    <div class="body">
+    <div class="sect">
+      <div style="font-family:'Fraunces';font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px">Pillars</div>
+      <div class="row"><span class="swatch" style="background:#6b7d8c"></span> Risk Knowledge / Observation</div>
+      <div class="row"><span class="swatch" style="background:#5d8a7c"></span> Detection / Forecasting</div>
+      <div class="row"><span class="swatch" style="background:#b08b5a"></span> Dissemination</div>
+      <div class="row"><span class="swatch" style="background:#a06868"></span> Preparedness / Response</div>
+    </div>
+    <div class="sect">
+      <div style="font-family:'Fraunces';font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px">Borders</div>
+      <div class="row"><span class="swatch" style="background:transparent;border:1.5px solid #6b7d8c"></span> Canadian operational</div>
+      <div class="row"><span class="swatch" style="background:transparent;border:2px solid #4a6680"></span> Cross-border partner</div>
+      <div class="row"><span class="swatch" style="background:transparent;border:1.5px dashed #5a5a5a"></span> Governance only</div>
+      <div class="row"><span class="swatch" style="background:transparent;border:1.5px dashed #c08552"></span> Future state</div>
+    </div>
+    <div class="sect">
+      <div style="font-family:'Fraunces';font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px">Connections</div>
+      <div class="row"><span class="line" style="border-top-color:#b08b5a"></span> Authority / legal</div>
+      <div class="row"><span class="line" style="border-top-color:#5d8a7c"></span> Observation / data</div>
+      <div class="row"><span class="line" style="border-top-color:#a06868;border-top-width:3px"></span> Formal alert delivery</div>
+      <div class="row"><span class="line" style="border-top-color:#6b7d8c;border-top-style:dashed"></span> Peer / mutual aid</div>
+      <div class="row"><span class="line" style="border-top-color:#7a8a9c"></span> Health-protective</div>
+      <div class="row"><span class="line" style="border-top-color:#5a5a5a;border-top-style:dotted;border-top-width:2px"></span> Feedback / SITREP</div>
+    </div>
+    <div class="sect">
+      <div style="font-family:'Fraunces';font-size:10px;color:var(--ink-mute);text-transform:uppercase;letter-spacing:.14em;margin-bottom:4px">Shapes</div>
+      <div class="row"><span class="swatch" style="background:#1a1a1c;border:1.5px solid #5d8a7c"></span> Actor</div>
+      <div class="row"><span class="swatch" style="background:transparent;border:1.5px solid #c08552"></span> Cluster container (ECCC MTL)</div>
+      <div class="row"><span class="pill"></span> Municipal node</div>
+    </div>
+    <div class="sect">
+      <span class="stamp">Verified 15 May 2026 — chain sources in node panels.</span>
+    </div>
+    </div>
+  </div>
+
+  <div class="zoom-ctrl">
+    <button id="zoom-in" title="Zoom in">+</button>
+    <button id="zoom-out" title="Zoom out">−</button>
+    <button id="zoom-fit" title="Fit" style="font-size:10px">FIT</button>
+  </div>
+
+  <div class="tooltip" id="tooltip" style="display:none"></div>
+  <div class="detail-panel" id="detail-panel">
+    <button class="close" id="detail-close" aria-label="Close">×</button>
+    <div id="detail-body"></div>
+  </div>
+  <div class="glossary-panel" id="glossary-panel">
+    <button class="close" id="glossary-close" aria-label="Close">×</button>
+    <h2>Glossary</h2>
+    <input type="text" id="glossary-search" placeholder="Search acronyms (e.g. CMAC, NAAD)…" />
+    <div class="glossary-list" id="glossary-list"></div>
+  </div>
+</div>
+
+<script>
+/* ============================================================
+   Canada MHEWS v4 — diagram data + render
+   Single self-contained file. No runtime fetches.
+   ============================================================ */
+
+/* ---------- COLOURS ---------- */
+const C = {
+  steel:'#6b7d8c', sage:'#5d8a7c', amber:'#b08b5a', brick:'#a06868',
+  usblue:'#4a6680', gov:'#5a5a5a', copper:'#c08552', health:'#7a8a9c',
+  bgNode:'#1a1a1c', ink:'#e8e4dc', inkDim:'#a8a39a',
+};
+
+/* ---------- BANDS ---------- */
+const BANDS = [
+  {id:'1A', label:'1A · International Governance', y0:50,  y1:200},
+  {id:'1B', label:'1B · Cross-Border Operational', y0:215, y1:360},
+  {id:'2',  label:'2 · Federal Forecast & Hazard Authority', y0:375, y1:650},
+  {id:'3',  label:'3 · Federal Coordination & Delivery', y0:665, y1:910},
+  {id:'4',  label:'4 · Provincial & Territorial', y0:925, y1:1380},
+  {id:'5',  label:'5 · Sub-national & Indigenous Operational', y0:1395, y1:1530},
+  {id:'6',  label:'6 · Municipal EM', y0:1545, y1:1635},
+  {id:'7',  label:'7 · Dissemination', y0:1650, y1:1980},
+  {id:'8',  label:'8 · End Users', y0:1995, y1:2150},
+];
+
+/* ---------- NODES ----------
+   Pillars: obs | fcst | diss | resp
+   Each node: {id, en, fr?, code?, x, y, w, h, pillar, border?, mandate, lines?}
+   border options: 'std' (pillar colour), 'us' (cross-border blue), 'gov' (dashed grey), 'future' (dashed copper)
+*/
+const NODES = [
+  /* ---- Band 1A: International Governance ---- */
+  {id:'WMO',    en:'WMO RA IV', fr:'OMM Région IV', code:'World Meteorological Org.', x:200,  y:90,  w:170, h:60, pillar:'fcst', border:'gov', mandate:'Sets global meteorological standards; Canada is RA IV member.'},
+  {id:'UNDRR',  en:'UNDRR', fr:'UNDRR', code:'UN Disaster Risk Reduction', x:430,  y:90,  w:170, h:60, pillar:'resp', border:'gov', mandate:'Sendai Framework custodian; Canada reports DRR progress.'},
+  {id:'CREWS',  en:'CREWS Initiative', fr:'Initiative CREWS', code:'Climate Risk & Early Warning Sys.', x:660,  y:90,  w:190, h:60, pillar:'fcst', border:'gov', mandate:'Multi-donor EW4All funding mechanism; Canada contributor.'},
+  {id:'SOFF',   en:'SOFF', fr:'SOFF', code:'Sys. Observations Financing Facility', x:910,  y:90,  w:170, h:60, pillar:'obs', border:'gov', mandate:'Closes global basic observation gap; Canada funding partner.'},
+  {id:'ARCTIC', en:'Arctic Council EPPR', fr:'Conseil de l’Arctique EPPR', code:'Emerg. Prevention Working Group', x:1140, y:90,  w:200, h:60, pillar:'resp', border:'gov', mandate:'Circumpolar EPPR working group; Canada permanent member.'},
+
+  /* ---- Band 1B: Cross-Border Operational ---- */
+  {id:'NWS',    en:'NOAA NWS', fr:'NOAA NWS', code:'US National Weather Service', x:80,   y:250, w:150, h:60, pillar:'fcst', border:'us', mandate:'Boundary-region met coordination, model exchange with ECCC.'},
+  {id:'NHC',    en:'NHC Miami', fr:'NHC Miami', code:'US National Hurricane Center', x:250,  y:250, w:140, h:60, pillar:'fcst', border:'us', mandate:'Issues Atlantic tropical-cyclone advisories CHC ingests.'},
+  {id:'NTWC',   en:'NTWC Palmer (AK)', fr:'NTWC Palmer (Alaska)', code:'Sole tsunami auth. for all Cdn. coasts (since 1 Oct 2013)', x:410,  y:250, w:160, h:76, pillar:'fcst', border:'us', mandate:'Sole US authority for tsunami messages to all Canadian coasts (Pacific, Arctic, Atlantic) since 2013 WCATWC merger. Updates every 30 min.'},
+  {id:'USGS',   en:'USGS / ShakeAlert', fr:'USGS / ShakeAlert', code:'EEW software partner · Landsat operator', x:590,  y:250, w:130, h:60, pillar:'obs', border:'us', mandate:'NRCan EEW runs USGS ShakeAlert software; bidirectional seismic data sharing. Landsat operator.'},
+  {id:'ESA',    en:'ESA / Copernicus', fr:'ESA / Copernicus', code:'European Space Agency', x:730,  y:250, w:160, h:60, pillar:'obs', border:'us', mandate:'Sentinel SAR/optical data feed; CCMEO partner.'},
+  {id:'NASA',   en:'NASA', fr:'NASA', code:'US Civil Space Agency', x:910,  y:250, w:110, h:60, pillar:'obs', border:'us', mandate:'VIIRS active-fire feed; FIRMS data to CWFIS.'},
+  {id:'ICAO',   en:'ICAO', fr:'OACI', code:'Intl. Civil Aviation Org.', x:1040, y:250, w:110, h:60, pillar:'resp', border:'us', mandate:'Sets MWO/VAAC standards Canada implements.'},
+  {id:'IMO',    en:'IMO', fr:'OMI', code:'Intl. Maritime Org.', x:1170, y:250, w:100, h:60, pillar:'resp', border:'us', mandate:'SOLAS/GMDSS standards; METAREA framework.'},
+  {id:'CHART',  en:'Intl. Charter on Space & Major Disasters', fr:'Charte intl. Espace et catastrophes', code:'Activation mechanism', x:1290, y:250, w:230, h:76, pillar:'obs', border:'us', mandate:'Multi-agency satellite tasking on activation; CSA/CCMEO authorized user.'},
+
+  /* ---- Band 2: Federal Forecast & Hazard Authority ---- */
+  /* ECCC MTL Cluster - container */
+  {id:'ECCC-MTL-CLUSTER', en:'ECCC Montreal Cluster', fr:'Grappe ECCC Montréal', x:60, y:400, w:260, h:236, isCluster:true, mandate:'Co-located federal met production & alerting hub.'},
+  {id:'CMC',    en:'CMC Dorval · RSMC Montréal', fr:'CMC Dorval · CMRS Montréal', code:'2121 Trans-Canada · NWP · VAAC · EER', x:80,   y:436, w:220, h:54, pillar:'fcst', mandate:'WMO RSMC for Environmental Emergency Response (atmospheric transport); ICAO Montréal VAAC; runs GEM/HRDPS NWP on SSC HPC (Harriet Brooks).'},
+  {id:'QSPC',   en:'QSPC + CMAC-East', fr:'CPSQ + CMAC-Est', code:'305 René-Lévesque O. · Lab. nat. mét. sévère', x:80,   y:498, w:220, h:54, pillar:'fcst', mandate:'Quebec storm prediction; CMAC-East aviation (TAF/GFA/CCFP/SIGMET CWUL); National Severe Weather Lab co-located.'},
+  {id:'STLAW',  en:'Centre St-Laurent / Biosphère', fr:'Centre Saint-Laurent / Biosphère', code:'CSL labs · ECCC research footprint', x:80,   y:560, w:220, h:54, pillar:'fcst', mandate:'ECCC aquatic-contaminant / water-hydrology research labs; Biosphère museum. Not in warning chain — institutional adjacency only.'},
+
+  /* Other SPCs */
+  {id:'PYSPC',  en:'Pacific SPC', fr:'CPS Pacifique', code:'Vancouver', x:340,  y:400, w:150, h:56, pillar:'fcst', mandate:'BC/Yukon storm prediction & CMAC-West.'},
+  {id:'PASPC',  en:'Prairie & Arctic SPC', fr:'CPS Prairies & Arctique', code:'Edmonton', x:340,  y:470, w:150, h:56, pillar:'fcst', mandate:'Prairies/territories storm prediction; CMAC-Central.'},
+  {id:'OSPC',   en:'Ontario SPC', fr:'CPS Ontario', code:'Toronto', x:340,  y:540, w:150, h:56, pillar:'fcst', mandate:'Ontario storm prediction & alerting.'},
+  {id:'ASPC',   en:'Atlantic SPC', fr:'CPS Atlantique', code:'Dartmouth', x:340,  y:610, w:150, h:56, pillar:'fcst', mandate:'Atlantic provinces met prediction.'},
+
+  /* CHC + CIS */
+  {id:'CHC',    en:'CHC Dartmouth', fr:'CCO Dartmouth', code:'Cdn. Hurricane Centre', x:510,  y:400, w:160, h:60, pillar:'fcst', mandate:'Tropical cyclone bulletins; ingests NHC products.'},
+  {id:'CIS',    en:'CIS Ottawa', fr:'SCG Ottawa', code:'Cdn. Ice Service', x:510,  y:474, w:160, h:60, pillar:'fcst', mandate:'Sea-ice analysis & marine ice warnings.'},
+
+  /* NRCan etc */
+  {id:'EQC',    en:'NRCan Earthquakes Canada', fr:'RNCan Séismes Canada', code:'CHIS · Sidney + Ottawa · CNSN', x:690,  y:400, w:200, h:60, pillar:'obs', mandate:'Canadian Hazards Info Service; operates 400+ CNSN stations; sole seismic authority nationally.'},
+  {id:'EEW',    en:'NRCan EEW System', fr:'RNCan Système A-PSS', code:'BC live May 2024 · ON/QC live 27 Nov 2025', x:690,  y:474, w:200, h:60, pillar:'fcst', mandate:'Operational EEW (10M+ Canadians covered). Public alerts via NPAS at M≥5/MMI≥IV; Technical Partners at M≥4/MMI≥III. Runs USGS ShakeAlert software.'},
+  {id:'CFS',    en:'NRCan CFS / CWFIS', fr:'RNCan SCF / SCIFC', code:'Cdn. Wildland Fire Info Sys.', x:690,  y:548, w:200, h:60, pillar:'obs', mandate:'Daily national fire danger & active-fire ingestion (incl. VIIRS).'},
+  {id:'CCMEO',  en:'NRCan CCMEO / EGS', fr:'RNCan CCT / SGU', code:'Earth obs. branch', x:690,  y:622, w:200, h:60, pillar:'obs', mandate:'RADARSAT/EO tasking; Charter authorized user.'},
+
+  /* CSA / WildFireSat / WSC / HC */
+  {id:'CSA',    en:'CSA', fr:'ASC', code:'Cdn. Space Agency · St-Hubert', x:910,  y:400, w:140, h:60, pillar:'obs', mandate:'RADARSAT/RCM ownership; WildFireSat lead; Charter authorised user.'},
+  {id:'WFSAT',  en:'WildFireSat', fr:'WildFireSat', code:'Contract cancelled 23 Apr 2026', x:910,  y:474, w:140, h:60, pillar:'obs', border:'future', mandate:'Spire/OroraTech prime contract terminated for convenience 23 Apr 2026 by PWGSC; CSA/NRCan/ECCC re-procurement, 2029 capability target.'},
+  {id:'WSC',    en:'WSC', fr:'RHC', code:'Water Survey of Canada', x:910,  y:548, w:140, h:60, pillar:'obs', mandate:'National hydrometric gauging; data to provincial flood centres.'},
+  {id:'CHS',    en:'DFO CHS', fr:'MPO SHC', code:'Cdn. Hydrographic Service', x:910,  y:622, w:140, h:60, pillar:'obs', mandate:'Tide/water-level prediction; tsunami planning support.'},
+  {id:'HC',     en:'Health Canada / AQHI', fr:'Santé Canada / CAS', code:'AQHI national programme', x:1070, y:400, w:170, h:60, pillar:'resp', mandate:'AQHI national co-lead; heat & smoke guidance.'},
+  {id:'PHAC',   en:'PHAC', fr:'ASPC', code:'Public Health Agency of Canada', x:1070, y:474, w:170, h:60, pillar:'resp', mandate:'National heat-health surveillance; vulnerable-population guidance.'},
+  {id:'CCCS',   en:'CCCS', fr:'CCSC', code:'Cdn. Centre for Climate Services', x:1070, y:548, w:170, h:60, pillar:'fcst', mandate:'Climate baselines & projections for risk knowledge pillar.'},
+  {id:'ONC',    en:'Ocean Networks Canada', fr:'Réseaux océaniques Canada', code:'UVic · cabled obs.', x:1070, y:622, w:170, h:60, pillar:'obs', mandate:'NEPTUNE/VENUS cabled observatories; tsunami/EEW input.'},
+
+  {id:'CTBTO',  en:'CTBTO Hydroacoustic', fr:'TICEN hydroacoustique', code:'Treaty network · tsunami input', x:1260, y:400, w:200, h:60, pillar:'obs', border:'us', mandate:'CTBT hydroacoustic data ingested for tsunami detection.'},
+
+  /* ---- Band 3: Federal Coordination & Delivery ---- */
+  {id:'PSC',    en:'Public Safety Canada / GOC', fr:'Sécurité publique Canada / COG', code:'Government Operations Centre', x:60,   y:700, w:230, h:76, pillar:'resp', mandate:'National all-hazards 24/7 watch & federal coord lead.'},
+  {id:'PSC-REG',en:'PSC Regional Offices ×5', fr:'Bureaux régionaux SP', code:'PAC/PRA/ONT/QUE/ATL', x:60,   y:790, w:230, h:60, pillar:'resp', mandate:'Federal/PT bridge during emergencies.'},
+  {id:'ISC',    en:'ISC / EMAP', fr:'SAC / PAGU', code:'Emergency Management Assistance', x:310,  y:700, w:170, h:60, pillar:'resp', mandate:'First Nations on-reserve emergency funding & coord.'},
+  {id:'ISC-REG',en:'ISC Regional EM Coord.', fr:'Coord. RU régionaux SAC', code:'Per-region desks', x:310,  y:774, w:170, h:60, pillar:'resp', mandate:'Regional implementation of EMAP; evacuation coord with FNs.'},
+  {id:'CJOC',   en:'DND CJOC / Op LENTUS', fr:'MDN COIC / Op LENTUS', code:'Standing CAF DOMOPS framework', x:500,  y:700, w:200, h:60, pillar:'resp', mandate:'Standing CAF domestic-operations framework for PT support.'},
+  {id:'CCG-MCTS',en:'CCG MCTS', fr:'GCC SCTM', code:'Marine Comms & Traffic Services · 12 ctrs.', x:500,  y:774, w:200, h:76, pillar:'diss', mandate:'12 MCTS centres broadcast marine warnings (NAVWARN/CMB).'},
+  {id:'JRCC-V', en:'JRCC Victoria', fr:'CCOS Victoria', code:'Pacific SAR', x:720,  y:700, w:130, h:60, pillar:'resp', mandate:'Pacific JRCC; SAR coordination & marine alerting.'},
+  {id:'JRCC-T', en:'JRCC Trenton', fr:'CCOS Trenton', code:'Central SAR', x:860,  y:700, w:130, h:60, pillar:'resp', mandate:'Central JRCC; inland SAR coord (CASARA, RCM-SAR).'},
+  {id:'JRCC-H', en:'JRCC Halifax', fr:'CCOS Halifax', code:'Atlantic SAR', x:1000, y:700, w:130, h:60, pillar:'resp', mandate:'Atlantic JRCC; offshore SAR coord.'},
+  {id:'NAVCAN', en:'NAV CANADA', fr:'NAV CANADA', code:'ANS provider · 4 FICs · 2 MWOs', x:720,  y:774, w:200, h:60, pillar:'diss', mandate:'Issues PIREPs/SIGMETs; FICs in Kamloops/Edmonton/London/Québec.'},
+  {id:'TC',     en:'Transport Canada', fr:'Transports Canada', code:'Regulatory oversight', x:930,  y:774, w:170, h:60, pillar:'resp', mandate:'Civil aviation & marine safety regulator.'},
+  {id:'CRTC',   en:'CRTC', fr:'CRTC', code:'Tel.com regulator · WPAS', x:1110, y:774, w:160, h:60, pillar:'resp', mandate:'Mandated WPAS / Alert Ready compliance for carriers/BDUs.'},
+  {id:'PEL',    en:'Pelmorex NAAD', fr:'Pelmorex NAAD', code:'National Alert Aggregation & Disseminator', x:1140, y:700, w:230, h:60, pillar:'diss', mandate:'CAP-CP aggregation & distribution to Alert Ready partners.'},
+  {id:'CRC',    en:'Canadian Red Cross', fr:'Croix-Rouge canadienne', code:'PT-MOU sheltering partner', x:1290, y:774, w:170, h:60, pillar:'resp', mandate:'PT-MOU mass-sheltering & reception partner.'},
+  {id:'CIFFC',  en:'CIFFC', fr:'CIFFC', code:'Cdn. Interagency Forest Fire Centre · Winnipeg', x:1380, y:700, w:200, h:60, pillar:'resp', mandate:'National mutual-aid resource brokering for wildfire.'},
+  {id:'AFN',    en:'AFN', fr:'APN', code:'Assembly of First Nations', x:1380, y:836, w:170, h:60, pillar:'resp', mandate:'National FN political body; emergency policy advocacy.'},
+  {id:'ITK',    en:'ITK / ICC / MNC', fr:'ITK / CCI / RNM', code:'Inuit Tapiriit / Inuit Circumpolar / Métis', x:1190, y:836, w:180, h:60, pillar:'resp', mandate:'Inuit & Métis national bodies; Inuit Nunangat coordination.'},
+
+  /* ---- Band 4: Provincial & Territorial (13 columns) ---- */
+  /* Columns 110w each, starting x=40, stride=118; y header at 950 */
+  /* Column for each PT, 3 sub-nodes each */
+];
+
+/* Helper to add provincial columns */
+const PT_COLS = [
+  {jur:'YT', x:40},
+  {jur:'NT', x:158},
+  {jur:'NU', x:276},
+  {jur:'BC', x:394},
+  {jur:'AB', x:512},
+  {jur:'SK', x:630},
+  {jur:'MB', x:748},
+  {jur:'ON', x:866},
+  {jur:'QC', x:984},
+  {jur:'NB', x:1102},
+  {jur:'NS', x:1220},
+  {jur:'PE', x:1338},
+  {jur:'NL', x:1456},
+];
+
+const PT_ENTITIES = {
+  'YT':[
+    {id:'YT-EMO',  en:'EMO Yukon',   pillar:'resp', mandate:'Territorial EM coordination.'},
+    {id:'YT-WF',   en:'Wildland Fire Mgmt', pillar:'resp', mandate:'YG Community Services wildfire branch.'},
+    {id:'YT-HSS',  en:'Yukon HSS',   pillar:'resp', mandate:'Health & Social Services; heat-health response.'},
+  ],
+  'NT':[
+    {id:'NT-EMO',  en:'NT EMO (MACA)', pillar:'resp', mandate:'Municipal & Community Affairs EM division.'},
+    {id:'NT-WF',   en:'ENR Forest Mgmt', pillar:'resp', mandate:'GNWT wildfire suppression.'},
+    {id:'NT-HSS',  en:'NTHSSA', pillar:'resp', mandate:'NT Health & Social Services Authority.'},
+  ],
+  'NU':[
+    {id:'NU-NEMO', en:'NEMO Nunavut', pillar:'resp', mandate:'Nunavut Emergency Management Organization.'},
+    {id:'NU-CGS',  en:'CGS', pillar:'resp', mandate:'Community & Government Services support.'},
+    {id:'NU-HEALTH',en:'NU Dept. Health', pillar:'resp', mandate:'Heat & cold health response.'},
+  ],
+  'BC':[
+    {id:'BC-EMCR', en:'EMCR BC', pillar:'resp', mandate:'Min. Emergency Mgmt & Climate Readiness (renamed from EMBC 2022); HQ Saanichton. EDMA in force.'},
+    {id:'BC-BCWS', en:'BC Wildfire Svc', pillar:'resp', mandate:'BCWS under Ministry of Forests (separate from EMCR).'},
+    {id:'BC-RFC',  en:'BC River Forecast Ctr', pillar:'fcst', mandate:'BC RFC under Ministry of Forests; provincial flood forecasting.'},
+    {id:'BC-CDC',  en:'BCCDC', pillar:'resp', mandate:'BC Centre for Disease Control; HARS co-lead since 2022.'},
+  ],
+  'AB':[
+    {id:'AB-AEMA', en:'AEMA', pillar:'resp', mandate:'Alberta Emergency Management Agency.'},
+    {id:'AB-WF',   en:'Alberta Wildfire', pillar:'resp', mandate:'Forestry/Parks wildfire branch.'},
+    {id:'AB-RFC',  en:'AB River Forecast', pillar:'fcst', mandate:'EPA river forecast centre.'},
+  ],
+  'SK':[
+    {id:'SK-SPSA', en:'SPSA', pillar:'resp', mandate:'Saskatchewan Public Safety Agency.'},
+    {id:'SK-WF',   en:'SPSA Wildfire', pillar:'resp', mandate:'Wildfire branch within SPSA.'},
+    {id:'SK-WSA',  en:'WSA Hydro', pillar:'fcst', mandate:'Water Security Agency hydrology.'},
+  ],
+  'MB':[
+    {id:'MB-EMO',  en:'Manitoba EMO', pillar:'resp', mandate:'Provincial EMO under Justice.'},
+    {id:'MB-WF',   en:'MB Wildfire Svc', pillar:'resp', mandate:'NRNDC wildfire program.'},
+    {id:'MB-HFC',  en:'MB Hydrologic Fcst', pillar:'fcst', mandate:'Provincial hydrologic forecast centre.'},
+  ],
+  'ON':[
+    {id:'ON-EMO',  en:'EMO Ontario / PEOC', pillar:'resp', mandate:'Emergency Mgmt Ontario; moved to Treasury Board Secretariat 24 Jun 2022 (OIC 1739/2022).'},
+    {id:'ON-AFFES',en:'AFFES', pillar:'resp', mandate:'Aviation, Forest Fire & Emerg. Services — MNR. Bill 228 Wildland Fire Mgmt Act status pending.'},
+    {id:'ON-SWFC', en:'ON SWMC + 36 CAs', pillar:'fcst', mandate:'MNR Surface Water Monitoring Centre + 36 Conservation Authorities (delegated flood-forecast).'},
+    {id:'ON-MOH',  en:'ON MOH / PHO', pillar:'resp', mandate:'Ontario MoH + Public Health Ontario; co-runs HWIS since 2016.'},
+  ],
+  'QC':[
+    {id:'QC-MSP',  en:'MSP DGSCSI / COG', pillar:'resp', mandate:'Min. de la Sécurité publique — Direction générale de la sécurité civile et de la sécurité incendie; Centre des opérations gouvernementales.'},
+    {id:'QC-SOPFEU',en:'SOPFEU', pillar:'resp', mandate:'Société de protection des forêts contre le feu — transferred from MRNF to MSI under Fire Safety Act s.150.1 effective 1 Jan 2025; jointly directed with MRNF.'},
+    {id:'QC-CEHQ', en:'MELCCFP DEH', pillar:'fcst', mandate:'Direction de l’expertise hydrique — Québec City. CEHQ branding retired; integrated into MELCCFP.'},
+    {id:'QC-MSSS', en:'MSSS / INSPQ', pillar:'resp', mandate:'Santé publique; SUPREME surveillance; déclare “Alerte chaleur” quand ≥2 régions atteignent le seuil.'},
+  ],
+  'NB':[
+    {id:'NB-NBEMO',en:'NB EMO', pillar:'resp', mandate:'Justice & Public Safety EMO.'},
+    {id:'NB-WF',   en:'DNRED Wildfire', pillar:'resp', mandate:'Natural Resources wildfire branch.'},
+    {id:'NB-RWFC', en:'NB River Watch', pillar:'fcst', mandate:'Environment river-watch program.'},
+  ],
+  'NS':[
+    {id:'NS-EMO',  en:'NS EMO', pillar:'resp', mandate:'Provincial EMO under Justice.'},
+    {id:'NS-DNRR', en:'DNRR Wildfire', pillar:'resp', mandate:'Department of Natural Resources & Renewables.'},
+    {id:'NS-HEALTH',en:'NSHA', pillar:'resp', mandate:'Provincial health authority; heat alerts.'},
+  ],
+  'PE':[
+    {id:'PE-EMO',  en:'PEI EMO', pillar:'resp', mandate:'Justice & Public Safety EMO.'},
+    {id:'PE-WF',   en:'PEI Forests', pillar:'resp', mandate:'Forests/Fish/Wildlife wildfire.'},
+    {id:'PE-HEALTH',en:'Health PEI', pillar:'resp', mandate:'Heat/cold health response.'},
+  ],
+  'NL':[
+    {id:'NL-NLEMO',en:'NL EMO', pillar:'resp', mandate:'Justice & Public Safety EMO.'},
+    {id:'NL-WF',   en:'NLFFS', pillar:'resp', mandate:'Forestry & Wildlife — Fire & Emergency Svcs.'},
+    {id:'NL-WRMD', en:'NL Water Resources', pillar:'fcst', mandate:'Environment water resources mgmt.'},
+  ],
+};
+
+/* Build PT nodes */
+PT_COLS.forEach(col => {
+  const list = PT_ENTITIES[col.jur];
+  // Header strip
+  NODES.push({
+    id:'PT-'+col.jur, en:col.jur, pillar:'resp', isHeader:true,
+    x:col.x, y:950, w:108, h:24, mandate:'Province/territory of '+col.jur+'.'
+  });
+  list.forEach((e,i) => {
+    NODES.push(Object.assign({}, e, {
+      x:col.x, y:980+i*96, w:108, h:88, pillar:e.pillar, jur:col.jur,
+      isPT:true,
+      // mandate kept
+    }));
+  });
+});
+
+/* ---- Band 5: Sub-national & Indigenous Operational ---- */
+NODES.push(
+  {id:'NAN',     en:'NAN Joint Command', fr:'Commandement conjoint NAN', code:'Nishnawbe Aski Nation · 49 FNs', x:40,   y:1410, w:170, h:60, pillar:'resp', mandate:'Indigenous-led Joint Command structure (since 2022) coordinating evacuations with AFFES/EMO/SolGen/ISC/CAF.'},
+  {id:'FNESS',   en:'FNESS (BC)', fr:'FNESS (C.-B.)', code:'BC Tripartite MOU partner', x:225,  y:1410, w:140, h:60, pillar:'resp', mandate:'FN ES Society BC; signatory to Canada-BC-FNESS-FNLC Tripartite Memorandum under EDMA.'},
+  {id:'TCES',    en:'TCES (AB)', fr:'TCES (Alb.)', code:'Tribal Chiefs Emerg. Svcs', x:380,  y:1410, w:130, h:60, pillar:'resp', mandate:'Treaty 6/8 on-reserve emergency services org.'},
+  {id:'SKFN',    en:'SKFN EM', fr:'SKFN GU', code:'FSIN + SPSA + ISC', x:525,  y:1410, w:130, h:60, pillar:'resp', mandate:'Saskatchewan FN EM coord (FSIN-affiliated).'},
+  {id:'CA-ON',   en:'Conservation Authorities (ON)', fr:'Offices de protection (ON)', code:'36 CAs · Conservation Ontario', x:670,  y:1410, w:200, h:60, pillar:'fcst', mandate:'Delegated flood-forecast / floodplain authority under Conservation Authorities Act.'},
+  {id:'HQ',      en:'Hydro-Québec', fr:'Hydro-Québec', code:'Dam operator · EEW tech partner', x:885,  y:1410, w:130, h:60, pillar:'resp', mandate:'Major dam operator; ice-storm response; SOPFEU northern co-funder; EEW Technical Partner.'},
+  {id:'BCHY',    en:'BC Hydro', fr:'BC Hydro', code:'Columbia/Peace/Kootenay/Campbell', x:1030, y:1410, w:110, h:60, pillar:'resp', mandate:'BC dam operator; EEW Technical Partner.'},
+  {id:'MBHY',    en:'Manitoba Hydro', fr:'Manitoba Hydro', code:'Nelson/Churchill/Winnipeg', x:1155, y:1410, w:120, h:60, pillar:'resp', mandate:'Manitoba dam operator; flood/storm response.'},
+  {id:'FNHA',    en:'FNHA (BC)', fr:'ARSPN (C.-B.)', code:'BC HARS partner', x:1290, y:1410, w:130, h:60, pillar:'resp', mandate:'BC FN Health Authority; BC HARS heat-response partner.'},
+  {id:'SIKU',    en:'SIKU / SmartICE', fr:'SIKU / SmartICE', code:'Inuit-led obs. platforms', x:1435, y:1410, w:140, h:60, pillar:'obs', mandate:'Inuit-led sea-ice observation platforms (30+ northern communities).'},
+  {id:'MARPAC',  en:'MARPAC Esquimalt', fr:'FMAR(P) Esquimalt', code:'CAF MARPAC Ops Ctr — tsunami relay', x:40,   y:1480, w:200, h:44, pillar:'resp', mandate:'CF Maritime Forces Pacific Operations Centre — relays NTWC tsunami messages alongside EMCR.'},
+  {id:'PENS',    en:'BC PENS', fr:'PENS C.-B.', code:'Provincial Emerg. Notification Sys.', x:250,  y:1480, w:230, h:44, pillar:'diss', mandate:'BC-internal automated voice/email/fax cascade to local authorities/FNESS/RCMP/CCG — parallel to Alert Ready since 2022.'},
+);
+
+/* ---- Band 6: Municipal EM ---- */
+const MUNI = [
+  {id:'M-MTL',  en:'Montréal CSC',   x:60,   y:1560},
+  {id:'M-TOR',  en:'Toronto OEM',    x:220,  y:1560},
+  {id:'M-VAN',  en:'Vancouver EMA',  x:380,  y:1560},
+  {id:'M-CGY',  en:'Calgary EMA',    x:540,  y:1560},
+  {id:'M-OTT',  en:'Ottawa OEM',     x:700,  y:1560},
+  {id:'M-EDM',  en:'Edmonton OEM',   x:860,  y:1560},
+  {id:'M-WPG',  en:'Winnipeg OEM',   x:1020, y:1560},
+  {id:'M-QC',   en:'Québec BSC',     x:1180, y:1560},
+  {id:'M-HFX',  en:'Halifax HRM',    x:1340, y:1560},
+];
+MUNI.forEach(m => NODES.push(Object.assign({}, m, {w:150, h:44, pillar:'resp', isPill:true, mandate:'Municipal emergency management office.'})));
+
+/* ---- Band 7: Dissemination ---- */
+NODES.push(
+  /* core */
+  {id:'NAAD',    en:'NAAD', fr:'ADNA', code:'National Alert Aggregation & Disseminator', x:50,   y:1680, w:200, h:60, pillar:'diss', mandate:'NAAD-feed CAP-CP aggregation; operated by Pelmorex.'},
+  {id:'ALERTRDY',en:'Alert Ready / En Alerte', fr:'En Alerte / Alert Ready', code:'Public brand · WPAS umbrella', x:270,  y:1680, w:220, h:60, pillar:'diss', mandate:'Public brand of the wireless-public-alerting system.'},
+  {id:'WPAS',    en:'WPAS', fr:'SAP-SF', code:'Wireless Public Alerting · CRTC mandate', x:510,  y:1680, w:200, h:60, pillar:'diss', mandate:'CRTC-mandated wireless emergency alerting system.'},
+  /* broadcasters */
+  {id:'CBC',     en:'CBC / Radio-Canada', fr:'CBC / Radio-Canada', code:'Public broadcaster', x:50,   y:1760, w:200, h:60, pillar:'diss', mandate:'Public broadcaster — radio/TV alert relay.'},
+  {id:'BELL',    en:'Bell Media', fr:'Bell Média', code:'CTV · iHeartRadio', x:270,  y:1760, w:150, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
+  {id:'ROGERS',  en:'Rogers', fr:'Rogers', code:'Citytv · sportsnet · radio', x:440,  y:1760, w:140, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
+  {id:'CORUS',   en:'Corus', fr:'Corus', code:'Global · radio', x:600,  y:1760, w:120, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS.'},
+  {id:'QMI',     en:'Quebecor / TVA', fr:'Quebecor / TVA', code:'TVA · LCN', x:740,  y:1760, w:160, h:60, pillar:'diss', mandate:'Private broadcaster carrying WPAS (Quebec).'},
+  {id:'STG',     en:'Stingray', fr:'Stingray', code:'Radio chain', x:920,  y:1760, w:120, h:60, pillar:'diss', mandate:'Radio chain carrying WPAS.'},
+  {id:'TWN',     en:'The Weather Network / MétéoMédia', fr:'MétéoMédia / The Weather Network', code:'Pelmorex-owned weather network', x:1060, y:1760, w:240, h:60, pillar:'diss', mandate:'Specialty weather channels — Pelmorex-owned.'},
+  /* carriers */
+  {id:'TELUS',   en:'Telus', fr:'Telus', code:'Carrier', x:50,   y:1840, w:90,  h:54, pillar:'diss', mandate:'Wireless carrier — WPAS LTE/5G broadcast.'},
+  {id:'BELLC',   en:'Bell Mobility', fr:'Bell Mobilité', code:'Carrier', x:150,  y:1840, w:110, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
+  {id:'ROGERSC', en:'Rogers Wireless', fr:'Sans fil Rogers', code:'Carrier', x:270,  y:1840, w:130, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
+  {id:'VIDC',    en:'Vidéotron', fr:'Vidéotron', code:'Carrier (QC)', x:410,  y:1840, w:110, h:54, pillar:'diss', mandate:'Wireless carrier (QC) — WPAS.'},
+  {id:'SASKT',   en:'SaskTel', fr:'SaskTel', code:'Carrier (SK)', x:530,  y:1840, w:100, h:54, pillar:'diss', mandate:'Wireless carrier (SK) — WPAS.'},
+  {id:'EASTL',   en:'Eastlink', fr:'Eastlink', code:'Carrier', x:640,  y:1840, w:100, h:54, pillar:'diss', mandate:'Wireless carrier (Atlantic) — WPAS.'},
+  {id:'FREED',   en:'Freedom Mobile', fr:'Freedom Mobile', code:'Carrier', x:750,  y:1840, w:120, h:54, pillar:'diss', mandate:'Wireless carrier — WPAS.'},
+  /* marine / aviation channels */
+  {id:'CMB',     en:'CCG Continuous Marine Broadcast', fr:'GCC Diffusion maritime continue', code:'VHF Ch.21/83/16 · NAVTEX', x:890,  y:1840, w:240, h:60, pillar:'diss', mandate:'Continuous marine broadcast on VHF & NAVTEX.'},
+  {id:'FIC',     en:'NAV CANADA FICs', fr:'CIV NAV CANADA', code:'Kamloops · Edmonton · London · Québec', x:1140, y:1840, w:240, h:60, pillar:'diss', mandate:'Flight Information Centres broadcasting AIRMET/SIGMET.'},
+  /* Indigenous parallel */
+  {id:'CFM',     en:'Indigenous community FM', fr:'Radios FM autochtones', code:'Community-licensed FM', x:50,   y:1910, w:230, h:54, pillar:'diss', mandate:'Indigenous community FM stations — local alert relay.'},
+  {id:'SATPHN',  en:'Satellite phone trees', fr:'Chaînes téléphoniques satellites', code:'Iridium / Inmarsat', x:290,  y:1910, w:200, h:54, pillar:'diss', mandate:'Last-resort comms during outages in remote communities.'},
+  {id:'NANPOL',  en:'NAN Police / Tribal Police', fr:'Police NAN / police tribale', code:'Door-to-door notification', x:500,  y:1910, w:230, h:54, pillar:'diss', mandate:'Door-to-door / radio notification in NAN territory.'},
+);
+
+/* ---- Band 8: End Users ---- */
+NODES.push(
+  {id:'PUBLIC',  en:'General public', fr:'Grand public', x:50,  y:2010, w:200, h:60, pillar:'resp', mandate:'Receivers of Alert Ready & multi-channel alerting.'},
+  {id:'INDIG',   en:'Indigenous & remote communities', fr:'Communautés autochtones et éloignées', x:270, y:2010, w:240, h:60, pillar:'resp', mandate:'Communities with parallel/dedicated alerting channels.'},
+  {id:'EEWTP',   en:'EEW Technical Partners', fr:'Partenaires techniques A-PSS', code:'Transit · hospitals · gas/elec · bridges · school boards', x:530, y:2010, w:240, h:76, pillar:'resp', mandate:'Critical infrastructure receiving EEW alerts directly.'},
+  {id:'MARINERS',en:'Mariners', fr:'Marins', x:790, y:2010, w:120, h:60, pillar:'resp', mandate:'Receivers of NAVWARN/CMB/SOLAS messaging.'},
+  {id:'PILOTS',  en:'Pilots & ATC', fr:'Pilotes & ATC', x:930, y:2010, w:140, h:60, pillar:'resp', mandate:'Receivers of SIGMET/AIRMET/VAA messages.'},
+  {id:'FRRESP',  en:'First responders', fr:'Premiers répondants', x:1090, y:2010, w:170, h:60, pillar:'resp', mandate:'Police/fire/EMS using SITREP feedback loop.'},
+  {id:'INDUSTRY',en:'Industry / CI operators', fr:'Industrie / Infrastructure essentielle', x:1280, y:2010, w:230, h:60, pillar:'resp', mandate:'Critical infrastructure operators (energy, transport, telco).'},
+);
+
+/* ---------- CONNECTIONS ----------
+   chain codes: A Severe Wx, B Flood, C Wildfire, D Marine, E Aviation,
+                F Tsunami/EQ, G Hurricane, H Heat, I FN Evacuation
+   type codes: AUTH | DATA | ALERT | PEER | HEALTH | FB
+*/
+const CONNECTIONS = [
+  /* === International governance into Canadian operational === */
+  {f:'WMO',  t:'CMC',     type:'AUTH', chains:['A','D','G'], src:'WMO RA IV — Cg-Ext-2025 outcomes'},
+  {f:'UNDRR',t:'PSC',     type:'AUTH', chains:[],            src:'Sendai monitor (Canada national focal point)'},
+  {f:'CREWS',t:'PSC',     type:'AUTH', chains:[],            src:'CREWS donor records (Canada contributor; chair role since 2025)'},
+  {f:'ARCTIC',t:'PSC',    type:'PEER', chains:[],            src:'EPPR working group (DFO/PSC lead)'},
+  {f:'SOFF', t:'CMC',     type:'DATA', chains:[],            src:'SOFF beneficiary linkages'},
+
+  /* === Cross-border operational data into Canadian forecast === */
+  {f:'NWS',  t:'CMC',     type:'DATA',  chains:['A','D','G'], src:'NWS–MSC bilateral data exchange'},
+  {f:'NHC',  t:'CHC',     type:'DATA',  chains:['G'],          src:'NHC public advisories ingested by CHC'},
+  {f:'NTWC', t:'BC-EMCR', type:'ALERT', chains:['F'],          src:'NTWC → EMCR (BC) single point of contact since 2013 WCATWC merger; 3 pre-defined BC breakpoints'},
+  {f:'NTWC', t:'MARPAC',  type:'ALERT', chains:['F'],          src:'NTWC → MARPAC Esquimalt naval relay (BC Tsunami Notification Process Plan)'},
+  {f:'NTWC', t:'NL-NLEMO',type:'ALERT', chains:['F'],          src:'NTWC Atlantic coast authority since 2013'},
+  {f:'NTWC', t:'NS-EMO',  type:'ALERT', chains:['F'],          src:'NTWC Atlantic coast authority since 2013'},
+  {f:'NTWC', t:'NB-NBEMO',type:'ALERT', chains:['F'],          src:'NTWC Atlantic coast authority since 2013'},
+  {f:'NTWC', t:'QC-MSP',  type:'ALERT', chains:['F'],          src:'NTWC Atlantic coast authority since 2013'},
+  {f:'NTWC', t:'EQC',     type:'DATA',  chains:['F'],          src:'NTWC ↔ NRCan seismic data sharing'},
+  {f:'NTWC', t:'PSC',     type:'ALERT', chains:['F'],          src:'NTWC bulletins → PSC GOC'},
+  {f:'USGS', t:'EEW',     type:'PEER',  chains:['F'],          src:'USGS ShakeAlert software runs Canadian EEW (Earthquakes Canada EEW FAQ)'},
+  {f:'USGS', t:'EQC',     type:'DATA',  chains:['F'],          src:'USGS–CNSN seismic data sharing'},
+  {f:'USGS', t:'CFS',     type:'DATA',  chains:['C'],          src:'Landsat operator (USGS) → CWFIS'},
+  {f:'ESA',  t:'CCMEO',   type:'DATA',  chains:['B','C'],      src:'Copernicus Sentinel agreement (CCMEO)'},
+  {f:'NASA', t:'CFS',     type:'DATA',  chains:['C'],          src:'NASA FIRMS → CWFIS'},
+  {f:'ICAO', t:'NAVCAN',  type:'AUTH',  chains:['E'],          src:'ICAO Annex 3 implementation by NAV CANADA'},
+  {f:'IMO',  t:'CCG-MCTS',type:'AUTH',  chains:['D'],          src:'SOLAS/GMDSS implementation'},
+  {f:'CHART',t:'CCMEO',   type:'DATA',  chains:['B','C','F'],  src:'International Charter authorized-user agreement'},
+  {f:'CTBTO',t:'EQC',     type:'DATA',  chains:['F'],          src:'CTBT hydroacoustic data sharing'},
+
+  /* === Federal forecast: ECCC chain === */
+  {f:'CMC',  t:'PYSPC', type:'DATA', chains:['A','D'], src:'GEM/HRDPS to regional SPCs'},
+  {f:'CMC',  t:'PASPC', type:'DATA', chains:['A'],     src:'GEM/HRDPS to PASPC'},
+  {f:'CMC',  t:'OSPC',  type:'DATA', chains:['A'],     src:'GEM/HRDPS to OSPC'},
+  {f:'CMC',  t:'ASPC',  type:'DATA', chains:['A','G'], src:'GEM/HRDPS to ASPC'},
+  {f:'CMC',  t:'QSPC',  type:'DATA', chains:['A'],     src:'GEM/HRDPS to QSPC (co-located)'},
+  {f:'CMC',  t:'CHC',   type:'DATA', chains:['G'],     src:'GEM regional NWP to CHC'},
+  {f:'CMC',  t:'CIS',   type:'DATA', chains:['D'],     src:'NWP support to CIS'},
+  {f:'CMC',  t:'STLAW', type:'DATA', chains:['H'],     src:'AQ inputs to ECCC Montreal research footprint'},
+  {f:'CMC',  t:'CTBTO', type:'DATA', chains:[],        src:'RSMC Montreal (Env. Emerg. Response) supplies atmospheric transport guidance to CTBTO for radionuclide detections'},
+  {f:'CMC',  t:'NAVCAN',type:'DATA', chains:['E'],     src:'Montréal VAAC (at CMC Dorval) → MWOs at NAV CANADA for SIGMET issuance'},
+
+  /* SPCs to CMAC alert issuance (each SPC also issues alerts) */
+  {f:'QSPC', t:'NAAD',  type:'ALERT', chains:['A','D','H'], src:'CMAC-East CAP issuance → NAAD'},
+  {f:'PYSPC',t:'NAAD',  type:'ALERT', chains:['A','D'],     src:'CMAC-West CAP issuance → NAAD'},
+  {f:'PASPC',t:'NAAD',  type:'ALERT', chains:['A'],         src:'CMAC-Central CAP issuance → NAAD'},
+  {f:'OSPC', t:'NAAD',  type:'ALERT', chains:['A','H'],     src:'OSPC CAP issuance → NAAD'},
+  {f:'ASPC', t:'NAAD',  type:'ALERT', chains:['A','G'],     src:'ASPC CAP issuance → NAAD'},
+  {f:'CHC',  t:'NAAD',  type:'ALERT', chains:['G'],         src:'CHC bulletins relayed to NAAD via region'},
+  {f:'CIS',  t:'CMB',   type:'ALERT', chains:['D'],         src:'CIS sea-ice warnings via CMB'},
+
+  /* === NRCan chain === */
+  {f:'EQC',  t:'EEW',   type:'DATA',  chains:['F'], src:'CNSN seismic feed → EEW algorithms'},
+  {f:'EEW',  t:'EEWTP', type:'ALERT', chains:['F'], src:'EEW direct feeds to Technical Partners at M≥4/MMI≥III (transit, hospitals, gas, hydro, bridges)'},
+  {f:'EEW',  t:'NAAD',  type:'ALERT', chains:['F'], src:'EEW public alerts via NPAS at M≥5/MMI≥IV (BC live May 2024; ON/QC live 27 Nov 2025)'},
+  {f:'BC-EMCR',t:'PENS',type:'ALERT', chains:['F'], src:'EMCR → PENS automated cascade to LAs/FNESS/RCMP/CCG (parallel to Alert Ready)'},
+  {f:'PENS', t:'FRRESP',type:'ALERT', chains:['F'], src:'PENS reaches RCMP/fire/EMS/media/CCG'},
+  {f:'PENS', t:'FNESS', type:'ALERT', chains:['F'], src:'PENS reaches FNESS and regional districts'},
+  {f:'MARPAC',t:'JRCC-V',type:'PEER', chains:['F','D'], src:'MARPAC naval coord with JRCC Victoria'},
+  {f:'EQC',  t:'PSC',   type:'ALERT', chains:['F'], src:'EQC notifications to GOC'},
+  {f:'CFS',  t:'CIFFC', type:'DATA',  chains:['C'], src:'CWFIS fire-info products to CIFFC'},
+  {f:'CFS',  t:'PSC',   type:'DATA',  chains:['C'], src:'CWFIS national situational awareness'},
+  {f:'CCMEO',t:'CFS',   type:'DATA',  chains:['C'], src:'EO products supporting CWFIS'},
+  {f:'CCMEO',t:'PSC',   type:'DATA',  chains:['B','C','F'], src:'CCMEO geomatics support to GOC'},
+
+  /* === CSA / sat === */
+  {f:'CSA',  t:'CCMEO', type:'DATA', chains:['B','C','F'], src:'RADARSAT mission ↔ CCMEO ground segment'},
+  {f:'WFSAT',t:'CFS',   type:'DATA', chains:['C'], src:'WildFireSat mission target 2029 — Spire/OroraTech prime cancelled 23 Apr 2026, re-procurement pending'},
+  {f:'HQ',   t:'QC-SOPFEU', type:'AUTH', chains:['C'], src:'Hydro-Québec co-funds SOPFEU northern operations'},
+  {f:'ISC',  t:'QC-SOPFEU', type:'AUTH', chains:['C'], src:'ISC co-funds SOPFEU northern operations (sopfeu.qc.ca)'},
+
+  /* === Hydro / marine / health === */
+  {f:'WSC',  t:'BC-RFC',type:'DATA', chains:['B'], src:'WSC hydrometric feed to BC RFC'},
+  {f:'WSC',  t:'ON-SWFC',type:'DATA',chains:['B'], src:'WSC hydrometric feed to ON SWFC'},
+  {f:'WSC',  t:'QC-CEHQ',type:'DATA',chains:['B'], src:'WSC hydrometric feed to CEHQ'},
+  {f:'WSC',  t:'AB-RFC',type:'DATA', chains:['B'], src:'WSC hydrometric feed to AB RFC'},
+  {f:'WSC',  t:'MB-HFC',type:'DATA', chains:['B'], src:'WSC hydrometric feed to MB hydrology'},
+  {f:'WSC',  t:'SK-WSA',type:'DATA', chains:['B'], src:'WSC hydrometric feed to SK WSA'},
+  {f:'WSC',  t:'NB-RWFC',type:'DATA',chains:['B'], src:'WSC hydrometric feed to NB River Watch'},
+  {f:'WSC',  t:'NL-WRMD',type:'DATA',chains:['B'], src:'WSC hydrometric feed to NL water resources'},
+  {f:'CHS',  t:'EQC',   type:'DATA', chains:['F'], src:'CHS tide-gauge support for tsunami planning'},
+  {f:'ONC',  t:'EQC',   type:'DATA', chains:['F'], src:'ONC cabled seismic & DART buoy data'},
+  {f:'HC',   t:'STLAW', type:'AUTH', chains:['H'], src:'AQHI national co-lead (HC + ECCC)'},
+  {f:'PHAC', t:'HC',    type:'HEALTH',chains:['H'],src:'PHAC heat-health surveillance lead → HC'},
+  {f:'CCCS', t:'HC',    type:'DATA', chains:['H'], src:'CCCS climate baselines to HC'},
+
+  /* === Federal coordination layer === */
+  {f:'PSC',  t:'PSC-REG',type:'AUTH', chains:['A','B','C','F','G','I'], src:'PSC regional delegation chain'},
+  {f:'PSC',  t:'CJOC',   type:'AUTH', chains:['A','B','C','F','G','I'], src:'RFA → Op LENTUS triggers'},
+  {f:'PSC',  t:'ISC',    type:'PEER', chains:['I'], src:'PSC–ISC joint FN evacuation playbook'},
+  {f:'PSC',  t:'CRC',    type:'PEER', chains:['I','B','C'], src:'PSC–CRC MOU'},
+  {f:'ISC',  t:'ISC-REG',type:'AUTH', chains:['I'], src:'EMAP regional delivery'},
+  {f:'ISC',  t:'AFN',    type:'PEER', chains:['I'], src:'AFN MOU on FN emergency policy'},
+  {f:'ISC-REG',t:'NAN',  type:'AUTH', chains:['I'], src:'ISC ON region ↔ NAN Joint Command'},
+  {f:'ISC-REG',t:'FNESS',type:'AUTH', chains:['I','C'], src:'ISC BC region ↔ FNESS'},
+  {f:'ISC-REG',t:'TCES', type:'AUTH', chains:['I','C'], src:'ISC AB region ↔ TCES'},
+  {f:'ISC-REG',t:'SKFN', type:'AUTH', chains:['I','C'], src:'ISC SK region ↔ FN EM'},
+  {f:'CCG-MCTS',t:'CMB', type:'AUTH', chains:['D'], src:'MCTS centres operate CMB transmitters'},
+  {f:'CCG-MCTS',t:'JRCC-V',type:'PEER',chains:['D'],src:'MCTS–JRCC Victoria coord'},
+  {f:'CCG-MCTS',t:'JRCC-T',type:'PEER',chains:['D'],src:'MCTS–JRCC Trenton coord'},
+  {f:'CCG-MCTS',t:'JRCC-H',type:'PEER',chains:['D'],src:'MCTS–JRCC Halifax coord'},
+  {f:'CIS',  t:'CCG-MCTS',type:'DATA',chains:['D'],src:'CIS ice warnings to MCTS'},
+  {f:'NAVCAN',t:'FIC',   type:'AUTH', chains:['E'], src:'NAV CANADA operates FICs'},
+  {f:'NAVCAN',t:'PILOTS',type:'ALERT',chains:['E'], src:'SIGMET/AIRMET to aviation users'},
+  {f:'TC',   t:'NAVCAN', type:'AUTH', chains:['E'], src:'TC regulator of NAV CANADA'},
+  {f:'TC',   t:'CCG-MCTS',type:'AUTH',chains:['D'],src:'TC marine safety regulator'},
+  {f:'CRTC', t:'WPAS',   type:'AUTH', chains:['A','B','C','F','G'], src:'CRTC WPAS mandate'},
+  {f:'WPAS', t:'BELLC',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'TELUS',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'ROGERSC',type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'VIDC',   type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'SASKT',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'EASTL',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'WPAS', t:'FREED',  type:'AUTH', chains:['A','B','C','F','G'], src:'WPAS LTE/5G broadcast'},
+  {f:'NAAD', t:'ALERTRDY',type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD-feed → Alert Ready brand'},
+  {f:'ALERTRDY',t:'WPAS',type:'ALERT',chains:['A','B','C','F','G'], src:'Alert Ready → WPAS'},
+  {f:'ALERTRDY',t:'CBC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → CBC/SRC broadcast'},
+  {f:'ALERTRDY',t:'BELL',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Bell Media'},
+  {f:'ALERTRDY',t:'ROGERS',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Rogers'},
+  {f:'ALERTRDY',t:'CORUS',type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Corus/Global'},
+  {f:'ALERTRDY',t:'QMI', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → Quebecor/TVA'},
+  {f:'ALERTRDY',t:'STG', type:'ALERT',chains:['A','B','C','F','G'], src:'NAAD → Stingray'},
+  {f:'ALERTRDY',t:'TWN', type:'ALERT',chains:['A','B','C','F','G','H'], src:'NAAD → TWN/MétéoMédia'},
+  {f:'PEL',  t:'NAAD',   type:'AUTH', chains:['A','B','C','F','G','H'], src:'Pelmorex operates NAAD'},
+  {f:'CIFFC',t:'BC-BCWS',type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
+  {f:'CIFFC',t:'AB-WF',  type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
+  {f:'CIFFC',t:'SK-WF',  type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
+  {f:'CIFFC',t:'MB-WF',  type:'PEER', chains:['C'], src:'CIFFC mutual-aid agreement'},
+  {f:'CIFFC',t:'ON-AFFES',type:'PEER',chains:['C'], src:'CIFFC mutual-aid agreement'},
+  {f:'CIFFC',t:'QC-SOPFEU',type:'PEER',chains:['C'],src:'CIFFC mutual-aid agreement'},
+
+  /* === Federal forecast → PT === */
+  {f:'PYSPC',t:'BC-EMCR',type:'ALERT', chains:['A'], src:'BC EMCR ingests SPC alerts'},
+  {f:'PYSPC',t:'YT-EMO', type:'ALERT', chains:['A'], src:'YT EMO ingests SPC alerts'},
+  {f:'PASPC',t:'AB-AEMA',type:'ALERT', chains:['A'], src:'AEMA ingests SPC alerts'},
+  {f:'PASPC',t:'SK-SPSA',type:'ALERT', chains:['A'], src:'SPSA ingests SPC alerts'},
+  {f:'PASPC',t:'MB-EMO', type:'ALERT', chains:['A'], src:'MB EMO ingests SPC alerts'},
+  {f:'PASPC',t:'NT-EMO', type:'ALERT', chains:['A'], src:'NT EMO ingests SPC alerts'},
+  {f:'PASPC',t:'NU-NEMO',type:'ALERT', chains:['A'], src:'NEMO ingests SPC alerts'},
+  {f:'OSPC', t:'ON-EMO', type:'ALERT', chains:['A','H'], src:'EMO ON ingests SPC alerts'},
+  {f:'QSPC', t:'QC-MSP', type:'ALERT', chains:['A','H'], src:'OSCQ ingests CPSQ alerts'},
+  {f:'ASPC', t:'NB-NBEMO',type:'ALERT',chains:['A','G'], src:'NB EMO ingests SPC alerts'},
+  {f:'ASPC', t:'NS-EMO', type:'ALERT', chains:['A','G'], src:'NS EMO ingests SPC alerts'},
+  {f:'ASPC', t:'PE-EMO', type:'ALERT', chains:['A','G'], src:'PEI EMO ingests SPC alerts'},
+  {f:'ASPC', t:'NL-NLEMO',type:'ALERT',chains:['A','G'], src:'NL EMO ingests SPC alerts'},
+  {f:'CHC',  t:'NB-NBEMO',type:'ALERT',chains:['G'], src:'CHC bulletins to NB EMO'},
+  {f:'CHC',  t:'NS-EMO',  type:'ALERT',chains:['G'], src:'CHC bulletins to NS EMO'},
+  {f:'CHC',  t:'PE-EMO',  type:'ALERT',chains:['G'], src:'CHC bulletins to PEI EMO'},
+  {f:'CHC',  t:'NL-NLEMO',type:'ALERT',chains:['G'], src:'CHC bulletins to NL EMO'},
+
+  /* PT → public health */
+  {f:'ON-EMO', t:'ON-MOH',  type:'HEALTH',chains:['H'], src:'ON heat alert MOH coord'},
+  {f:'QC-MSP', t:'QC-MSSS', type:'HEALTH',chains:['H'], src:'MSP-MSSS heat-wave coord'},
+  {f:'BC-EMCR',t:'BC-CDC',  type:'HEALTH',chains:['H'], src:'BCCDC heat-warning response'},
+
+  /* PT → Municipal */
+  {f:'BC-EMCR', t:'M-VAN', type:'ALERT', chains:['A','B','C','F'], src:'EMCR → Vancouver EMA'},
+  {f:'AB-AEMA', t:'M-CGY', type:'ALERT', chains:['A','B','C'],     src:'AEMA → Calgary EMA'},
+  {f:'AB-AEMA', t:'M-EDM', type:'ALERT', chains:['A','B','C'],     src:'AEMA → Edmonton OEM'},
+  {f:'MB-EMO',  t:'M-WPG', type:'ALERT', chains:['A','B','C'],     src:'MB EMO → Winnipeg OEM'},
+  {f:'ON-EMO',  t:'M-TOR', type:'ALERT', chains:['A','B','C','H'], src:'EMO ON → Toronto OEM'},
+  {f:'ON-EMO',  t:'M-OTT', type:'ALERT', chains:['A','B','C','H'], src:'EMO ON → Ottawa OEM'},
+  {f:'QC-MSP',  t:'M-MTL', type:'ALERT', chains:['A','B','C','H'], src:'MSP → Montréal CSC'},
+  {f:'QC-MSP',  t:'M-QC',  type:'ALERT', chains:['A','B','C','H'], src:'MSP → Québec BSC'},
+  {f:'NS-EMO',  t:'M-HFX', type:'ALERT', chains:['A','G'],         src:'NS EMO → HRM'},
+
+  /* PT wildfire to provincial wildfire */
+  {f:'BC-EMCR',t:'BC-BCWS', type:'AUTH',  chains:['C'], src:'EMCR–BCWS provincial structure'},
+  {f:'AB-AEMA',t:'AB-WF',   type:'AUTH',  chains:['C'], src:'AEMA–Wildfire provincial structure'},
+  {f:'SK-SPSA',t:'SK-WF',   type:'AUTH',  chains:['C'], src:'SPSA wildfire branch'},
+  {f:'MB-EMO', t:'MB-WF',   type:'AUTH',  chains:['C'], src:'MB EMO–MWS coord'},
+  {f:'ON-EMO', t:'ON-AFFES',type:'AUTH',  chains:['C'], src:'EMO ON–AFFES coord'},
+  {f:'QC-MSP', t:'QC-SOPFEU',type:'AUTH', chains:['C'], src:'MSP–SOPFEU coord'},
+  {f:'NB-NBEMO',t:'NB-WF',  type:'AUTH',  chains:['C'], src:'NB EMO–DNRED coord'},
+  {f:'NS-EMO', t:'NS-DNRR', type:'AUTH',  chains:['C'], src:'NS EMO–DNRR coord'},
+  {f:'YT-EMO', t:'YT-WF',   type:'AUTH',  chains:['C'], src:'YT EMO–YG wildfire coord'},
+  {f:'NT-EMO', t:'NT-WF',   type:'AUTH',  chains:['C'], src:'NT EMO–ENR coord'},
+  {f:'PE-EMO', t:'PE-WF',   type:'AUTH',  chains:['C'], src:'PE EMO–Forests coord'},
+  {f:'NL-NLEMO',t:'NL-WF',  type:'AUTH',  chains:['C'], src:'NL EMO–NLFFS coord'},
+  {f:'NU-NEMO',t:'NU-CGS',  type:'AUTH',  chains:[],    src:'NEMO–CGS coord'},
+
+  /* PT flood to provincial flood centres */
+  {f:'BC-EMCR',t:'BC-RFC',  type:'AUTH', chains:['B'], src:'EMCR–RFC provincial structure'},
+  {f:'AB-AEMA',t:'AB-RFC',  type:'AUTH', chains:['B'], src:'AEMA–EPA RFC coord'},
+  {f:'SK-SPSA',t:'SK-WSA',  type:'AUTH', chains:['B'], src:'SPSA–WSA coord'},
+  {f:'MB-EMO', t:'MB-HFC',  type:'AUTH', chains:['B'], src:'MB EMO–hydrology coord'},
+  {f:'ON-EMO', t:'ON-SWFC', type:'AUTH', chains:['B'], src:'EMO ON–SWFC coord'},
+  {f:'QC-MSP', t:'QC-CEHQ', type:'AUTH', chains:['B'], src:'MSP–CEHQ coord'},
+  {f:'NB-NBEMO',t:'NB-RWFC',type:'AUTH', chains:['B'], src:'NB EMO–River Watch'},
+  {f:'NL-NLEMO',t:'NL-WRMD',type:'AUTH', chains:['B'], src:'NL EMO–WRMD coord'},
+  {f:'ON-SWFC',t:'CA-ON',   type:'AUTH', chains:['B'], src:'SWFC–Conservation Authorities'},
+
+  /* Indigenous sub-national to PT/feds */
+  {f:'NAN',    t:'ON-EMO', type:'PEER', chains:['I','C'], src:'NAN–EMO ON joint command'},
+  {f:'NAN',    t:'ISC-REG',type:'PEER', chains:['I'],     src:'NAN–ISC ON regional EM'},
+  {f:'FNESS',  t:'BC-EMCR',type:'PEER', chains:['I','C'], src:'FNESS–EMCR coord'},
+  {f:'TCES',   t:'AB-AEMA',type:'PEER', chains:['I','C'], src:'TCES–AEMA coord'},
+  {f:'SKFN',   t:'SK-SPSA',type:'PEER', chains:['I','C'], src:'SKFN–SPSA coord'},
+  {f:'FNHA',   t:'BC-CDC', type:'HEALTH',chains:['H'],     src:'FNHA–BCCDC coord'},
+
+  /* Dissemination to end users */
+  {f:'ALERTRDY',t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'Alert Ready public reception'},
+  {f:'WPAS',    t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G'], src:'WPAS public reception'},
+  {f:'CBC',     t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'CBC public reception'},
+  {f:'TWN',     t:'PUBLIC', type:'ALERT',chains:['A','B','C','F','G','H'], src:'TWN public reception'},
+  {f:'CMB',     t:'MARINERS',type:'ALERT',chains:['D'], src:'CMB mariner reception'},
+  {f:'FIC',     t:'PILOTS', type:'ALERT',chains:['E'], src:'FIC pilot reception'},
+  {f:'CFM',     t:'INDIG',  type:'ALERT',chains:['A','I','C'], src:'Community FM relay'},
+  {f:'SATPHN',  t:'INDIG',  type:'ALERT',chains:['I'], src:'Sat-phone tree relay'},
+  {f:'NANPOL',  t:'INDIG',  type:'ALERT',chains:['I'], src:'NAN police door-to-door'},
+  {f:'EEW',     t:'INDUSTRY',type:'ALERT',chains:['F'], src:'EEW industrial partners'},
+
+  /* Feedback loops (sample) */
+  {f:'M-MTL',   t:'QC-MSP', type:'FB', chains:['A','B'], src:'Montréal SITREP to MSP'},
+  {f:'M-TOR',   t:'ON-EMO', type:'FB', chains:['A','B','H'], src:'Toronto SITREP to EMO ON'},
+  {f:'PUBLIC',  t:'FRRESP', type:'FB', chains:['A','B','C','F','G'], src:'Public→911 flow'},
+  {f:'FRRESP',  t:'PSC',    type:'FB', chains:['A','B','C','F','G'], src:'911/SITREP→GOC'},
+  {f:'BC-EMCR', t:'PSC',    type:'FB', chains:['A','B','C','F'], src:'PT→GOC SITREPS'},
+  {f:'ON-EMO',  t:'PSC',    type:'FB', chains:['A','B','C','H'], src:'PT→GOC SITREPS'},
+  {f:'QC-MSP',  t:'PSC',    type:'FB', chains:['A','B','C','H'], src:'PT→GOC SITREPS'},
+
+  /* SAR coord */
+  {f:'JRCC-V',  t:'MARINERS',type:'ALERT',chains:['D'], src:'JRCC SAR coord'},
+  {f:'JRCC-T',  t:'FRRESP',  type:'ALERT',chains:['D','F'], src:'JRCC inland SAR'},
+  {f:'JRCC-H',  t:'MARINERS',type:'ALERT',chains:['D','G'], src:'JRCC Atlantic SAR'},
+
+  /* Utility/health */
+  {f:'BCHY',    t:'BC-EMCR',type:'FB', chains:['A','B','F'], src:'BC Hydro–EMCR coord'},
+  {f:'HQ',      t:'QC-MSP', type:'FB', chains:['A'], src:'Hydro-Québec–MSP coord'},
+  {f:'MBHY',    t:'MB-EMO', type:'FB', chains:['A','B'], src:'MB Hydro–EMO'},
+
+  /* Inuit / community ice */
+  {f:'SIKU',    t:'CIS',    type:'DATA',chains:['D'], src:'SmartICE/SIKU community sea-ice obs'},
+  {f:'ITK',     t:'PSC',    type:'PEER',chains:['I'], src:'ITK national policy liaison'},
+];
+
+/* ---------- GLOSSARY ---------- */
+const GLOSSARY = [
+  {a:'AEMA', en:'Alberta Emergency Management Agency', fr:'Agence albertaine de gestion des urgences', d:'Provincial EM authority in Alberta.'},
+  {a:'AFFES', en:'Aviation, Forest Fire & Emergency Services', fr:'Services aériens, incendies de forêt et urgences', d:'Ontario MNRF wildfire branch.'},
+  {a:'AFN', en:'Assembly of First Nations', fr:'Assemblée des Premières Nations', d:'National FN political body.'},
+  {a:'AQHI', en:'Air Quality Health Index', fr:'Cote air santé (CAS)', d:'National air-quality index co-led by HC and ECCC.'},
+  {a:'AIRMET', en:'Airmen’s Meteorological Information', fr:'Information météorologique aux aviateurs', d:'Aviation hazard advisory.'},
+  {a:'ASPC', en:'Atlantic Storm Prediction Centre', fr:'Centre de prévision des intempéries de l’Atlantique', d:'ECCC SPC in Dartmouth.'},
+  {a:'BCCDC', en:'BC Centre for Disease Control', fr:'Centre de contrôle des maladies de la C.-B.', d:'BC public-health surveillance body.'},
+  {a:'BCWS', en:'BC Wildfire Service', fr:'Service des feux de la C.-B.', d:'BC provincial wildfire agency.'},
+  {a:'BDU', en:'Broadcasting Distribution Undertaking', fr:'Entreprise de distribution de radiodiffusion', d:'Cable/satellite TV distributor.'},
+  {a:'CAP-CP', en:'Common Alerting Protocol — Canadian Profile', fr:'Protocole d’alerte commun — profil canadien', d:'Canadian XML alert schema.'},
+  {a:'CASARA', en:'Civil Air Search & Rescue Association', fr:'Association civile de recherche et sauvetage aériens', d:'Volunteer aircraft SAR aux.'},
+  {a:'CCG', en:'Canadian Coast Guard', fr:'Garde côtière canadienne (GCC)', d:'Federal coast guard within DFO.'},
+  {a:'CCCS', en:'Canadian Centre for Climate Services', fr:'Centre canadien des services climatiques', d:'ECCC climate-services unit.'},
+  {a:'CCMEO', en:'Canada Centre for Mapping & Earth Observation', fr:'Centre canadien de cartographie et d’observation de la Terre', d:'NRCan EO branch.'},
+  {a:'CFS', en:'Canadian Forest Service', fr:'Service canadien des forêts (SCF)', d:'NRCan forest research & CWFIS host.'},
+  {a:'CHC', en:'Canadian Hurricane Centre', fr:'Centre canadien de prévision des ouragans', d:'ECCC tropical-cyclone centre in Dartmouth.'},
+  {a:'CHS', en:'Canadian Hydrographic Service', fr:'Service hydrographique du Canada', d:'DFO hydrographic service.'},
+  {a:'CIFFC', en:'Canadian Interagency Forest Fire Centre', fr:'Centre interservices des feux de forêt du Canada', d:'National wildfire mutual-aid broker.'},
+  {a:'CIS', en:'Canadian Ice Service', fr:'Service canadien des glaces', d:'ECCC sea-ice analysis & warning.'},
+  {a:'CJOC', en:'Canadian Joint Operations Command', fr:'Commandement des opérations interarmées du Canada (COIC)', d:'DND command for Op LENTUS.'},
+  {a:'CMAC', en:'CAP-CP Alert Centre', fr:'Centre d’alerte CAP-CP', d:'ECCC weather-alert issuance hubs (East/West/Central).'},
+  {a:'CMB', en:'Continuous Marine Broadcast', fr:'Diffusion maritime continue (DMC)', d:'CCG VHF marine warning loop.'},
+  {a:'CMC', en:'Canadian Meteorological Centre', fr:'Centre météorologique canadien', d:'ECCC NWP centre at Dorval.'},
+  {a:'CNSN', en:'Canadian National Seismograph Network', fr:'Réseau national de sismographes du Canada', d:'NRCan seismic network.'},
+  {a:'CREWS', en:'Climate Risk & Early Warning Systems Initiative', fr:'Initiative CREWS', d:'Multi-donor EW funding mechanism.'},
+  {a:'CRTC', en:'Canadian Radio-television & Telecom. Commission', fr:'Conseil de la radiodiffusion et des télécommunications canadiennes', d:'Federal regulator; WPAS mandate.'},
+  {a:'CSA', en:'Canadian Space Agency', fr:'Agence spatiale canadienne (ASC)', d:'Federal space agency.'},
+  {a:'CTBTO', en:'Comprehensive Nuclear-Test-Ban Treaty Organization', fr:'OTICEN', d:'Operates IMS hydroacoustic network used for tsunami.'},
+  {a:'CWFIS', en:'Canadian Wildland Fire Information System', fr:'Système canadien d’information sur les feux de végétation', d:'NRCan-CFS national fire information system.'},
+  {a:'DFO', en:'Fisheries & Oceans Canada', fr:'Pêches et Océans Canada (MPO)', d:'Federal department; CCG/CHS parent.'},
+  {a:'DND', en:'Department of National Defence', fr:'Ministère de la Défense nationale (MDN)', d:'Federal defence department.'},
+  {a:'EEW', en:'Earthquake Early Warning', fr:'Alerte précoce de séisme', d:'NRCan EEW system (operational 2025).'},
+  {a:'EMAP', en:'Emergency Management Assistance Program', fr:'Programme d’aide à la gestion des urgences (PAGU)', d:'ISC on-reserve EM funding programme.'},
+  {a:'EMCR', en:'Emergency Mgmt & Climate Readiness', fr:'Gestion des urgences et préparation climatique', d:'BC ministry for EM.'},
+  {a:'EMO', en:'Emergency Management Organization', fr:'Organisation de gestion des urgences', d:'Generic PT emergency office.'},
+  {a:'EPPR', en:'Emergency Prevention, Preparedness & Response (Arctic Council)', fr:'Prévention, préparation et intervention d’urgence', d:'Arctic Council EM working group.'},
+  {a:'ESA', en:'European Space Agency', fr:'Agence spatiale européenne', d:'Operates Copernicus/Sentinel satellites.'},
+  {a:'FIC', en:'Flight Information Centre', fr:'Centre d’information de vol (CIV)', d:'NAV CANADA AIRMET/SIGMET broadcast.'},
+  {a:'FN', en:'First Nation(s)', fr:'Premières Nations', d:'Indigenous nations defined under federal law.'},
+  {a:'FNESS', en:'First Nations’ Emergency Services Society (BC)', fr:'Société des services d’urgence des Premières Nations', d:'BC FN ES organisation.'},
+  {a:'FNHA', en:'First Nations Health Authority (BC)', fr:'Autorité de la santé des Premières Nations', d:'BC FN health authority.'},
+  {a:'GOC', en:'Government Operations Centre', fr:'Centre des opérations du gouvernement (COG)', d:'PSC 24/7 federal watch.'},
+  {a:'HC', en:'Health Canada', fr:'Santé Canada', d:'Federal health department; AQHI co-lead.'},
+  {a:'ICAO', en:'International Civil Aviation Organization', fr:'OACI', d:'UN aviation standards body.'},
+  {a:'IMO', en:'International Maritime Organization', fr:'OMI', d:'UN maritime standards body.'},
+  {a:'INSPQ', en:'Institut national de santé publique du Québec', fr:'Institut national de santé publique du Québec', d:'Quebec public-health institute.'},
+  {a:'ISC', en:'Indigenous Services Canada', fr:'Services aux Autochtones Canada (SAC)', d:'Federal department for FN service delivery.'},
+  {a:'ITK', en:'Inuit Tapiriit Kanatami', fr:'Inuit Tapiriit Kanatami', d:'National Inuit representative body.'},
+  {a:'JRCC', en:'Joint Rescue Coordination Centre', fr:'Centre conjoint de coordination des opérations de sauvetage (CCCOS)', d:'CAF/CCG joint SAR centre.'},
+  {a:'MCTS', en:'Marine Communications & Traffic Services', fr:'Services de communication et de trafic maritimes (SCTM)', d:'CCG 12-centre network.'},
+  {a:'MELCCFP', en:'Ministère de l’Environnement, de la Lutte contre les changements climatiques, de la Faune et des Parcs', fr:'MELCCFP', d:'Quebec environment ministry.'},
+  {a:'MNC', en:'Métis National Council', fr:'Ralliement national des Métis', d:'National Métis body.'},
+  {a:'MSP', en:'Ministère de la Sécurité publique du Québec', fr:'MSP', d:'Quebec public-safety ministry.'},
+  {a:'MSSS', en:'Ministère de la Santé et des Services sociaux', fr:'MSSS', d:'Quebec health ministry.'},
+  {a:'MWO', en:'Meteorological Watch Office', fr:'Centre de veille météorologique', d:'ICAO designation; NAV CANADA hosts Canadian MWOs.'},
+  {a:'NAAD', en:'National Alert Aggregation & Dissemination System', fr:'Système national d’agrégation et de diffusion d’alertes (ADNA)', d:'Pelmorex-operated CAP-CP backbone.'},
+  {a:'NAN', en:'Nishnawbe Aski Nation', fr:'Nishnawbe Aski Nation', d:'49 FN organisation in northern Ontario.'},
+  {a:'NASA', en:'National Aeronautics & Space Administration (US)', fr:'NASA', d:'US civil space agency; FIRMS provider.'},
+  {a:'NAVTEX', en:'Navigational Telex', fr:'NAVTEX', d:'International marine MF broadcast standard.'},
+  {a:'NAVWARN', en:'Navigation Warning', fr:'Avis aux navigateurs', d:'Maritime safety information.'},
+  {a:'NEMO', en:'Nunavut Emergency Management Organization', fr:'OGU Nunavut', d:'Territorial EM org.'},
+  {a:'NHC', en:'National Hurricane Center (Miami)', fr:'NHC Miami', d:'US tropical-cyclone forecast centre.'},
+  {a:'NRCan', en:'Natural Resources Canada', fr:'Ressources naturelles Canada (RNCan)', d:'Federal department; EQ, CWFIS, CCMEO parent.'},
+  {a:'NTWC', en:'National Tsunami Warning Center', fr:'Centre national d’alerte aux tsunamis', d:'US NOAA tsunami centre (Palmer, AK).'},
+  {a:'NWS', en:'National Weather Service (US)', fr:'Service météorologique national des É.-U.', d:'US NOAA weather service.'},
+  {a:'ONC', en:'Ocean Networks Canada', fr:'Réseaux océaniques Canada', d:'UVic cabled-ocean-observatory operator.'},
+  {a:'OPG', en:'Ontario Power Generation', fr:'Ontario Power Generation', d:'Provincial utility.'},
+  {a:'OSPC', en:'Ontario Storm Prediction Centre', fr:'Centre de prévision des intempéries de l’Ontario', d:'ECCC SPC in Toronto.'},
+  {a:'PASPC', en:'Prairie & Arctic Storm Prediction Centre', fr:'CPS Prairies et Arctique', d:'ECCC SPC in Edmonton.'},
+  {a:'PHAC', en:'Public Health Agency of Canada', fr:'Agence de la santé publique du Canada (ASPC)', d:'Federal public-health body.'},
+  {a:'PSC', en:'Public Safety Canada', fr:'Sécurité publique Canada (SP)', d:'Federal department; GOC parent.'},
+  {a:'PYSPC', en:'Pacific Storm Prediction Centre', fr:'CPS Pacifique', d:'ECCC SPC in Vancouver.'},
+  {a:'QSPC', en:'Quebec Storm Prediction Centre', fr:'Centre de prévision des intempéries du Québec (CPSQ)', d:'ECCC SPC in Montreal.'},
+  {a:'RADARSAT', en:'RADARSAT Constellation Mission', fr:'Mission de la Constellation RADARSAT', d:'CSA SAR satellite trio.'},
+  {a:'RCMSAR', en:'Royal Canadian Marine SAR', fr:'SAR maritime royal canadien', d:'Volunteer marine SAR.'},
+  {a:'RFA', en:'Request for Federal Assistance', fr:'Demande d’aide fédérale', d:'PT-initiated trigger for CAF/Op LENTUS.'},
+  {a:'SAR', en:'Search & Rescue', fr:'Recherche et sauvetage', d:'Generic SAR.'},
+  {a:'SIGMET', en:'Significant Meteorological Information', fr:'SIGMET', d:'Aviation hazard advisory.'},
+  {a:'SOFF', en:'Systematic Observations Financing Facility', fr:'SOFF', d:'WMO/UNDP basic-obs financing.'},
+  {a:'SOPFEU', en:'Société de protection des forêts contre le feu', fr:'SOPFEU', d:'Quebec wildfire agency.'},
+  {a:'SPC', en:'Storm Prediction Centre', fr:'Centre de prévision des intempéries', d:'ECCC regional met centre.'},
+  {a:'SPSA', en:'Saskatchewan Public Safety Agency', fr:'Agence de sécurité publique de la Saskatchewan', d:'Provincial public-safety body.'},
+  {a:'TCES', en:'Tribal Chiefs Emergency Services', fr:'Services d’urgence des chefs tribaux', d:'Alberta FN ES org.'},
+  {a:'TWN', en:'The Weather Network / MétéoMédia', fr:'MétéoMédia / The Weather Network', d:'Pelmorex-owned specialty weather TV.'},
+  {a:'UNDRR', en:'UN Office for Disaster Risk Reduction', fr:'Bureau des Nations Unies pour la RRC', d:'Sendai framework custodian.'},
+  {a:'USGS', en:'US Geological Survey', fr:'USGS', d:'US Earth-science agency.'},
+  {a:'VAAC', en:'Volcanic Ash Advisory Centre', fr:'Centre consultatif sur les cendres volcaniques', d:'ICAO-designated centres (Canada uses Anchorage/Washington/Montreal).'},
+  {a:'VIIRS', en:'Visible Infrared Imaging Radiometer Suite', fr:'VIIRS', d:'NASA/NOAA polar imager (active-fire input).'},
+  {a:'WMO', en:'World Meteorological Organization', fr:'Organisation météorologique mondiale (OMM)', d:'UN meteorology body.'},
+  {a:'WPAS', en:'Wireless Public Alerting System', fr:'Système d’alerte au public sans fil', d:'CRTC-mandated wireless alerting system.'},
+  {a:'WSC', en:'Water Survey of Canada', fr:'Relevés hydrologiques du Canada (RHC)', d:'ECCC hydrometric service.'},
+  {a:'DEH', en:'Direction de l’expertise hydrique', fr:'Direction de l’expertise hydrique', d:'Quebec hydrologic forecasting unit within MELCCFP (Québec City) — replaces retired CEHQ brand.'},
+  {a:'EDMA', en:'Emergency and Disaster Management Act (BC)', fr:'Loi sur la gestion des urgences et des sinistres', d:'BC statute (in force 2024–25) replacing the Emergency Program Act.'},
+  {a:'ECAlertMe', en:'ECCC pre-alert notification service', fr:'Service de pré-alerte d’ECCC', d:'Email/list service from MSC Warning Preparedness Meteorologists to PHUs/EMOs ~1 hr before public alert.'},
+  {a:'EER', en:'Environmental Emergency Response', fr:'Intervention environnementale d’urgence', d:'RSMC Montréal designation at CMC Dorval — atmospheric transport modelling, feeds CTBTO.'},
+  {a:'HARS', en:'Heat Alert and Response System (BC)', fr:'Système d’alerte et d’intervention en cas de chaleur (C.-B.)', d:'BC heat framework post-2021 dome; introduces “Extreme Heat Emergency” tier.'},
+  {a:'HWIS', en:'Heat Warning and Information System (ON)', fr:'Système d’avertissement et d’information sur la chaleur (ON)', d:'Ontario heat-health framework (since 2016); MoH + PHO + ECCC.'},
+  {a:'MARPAC', en:'Maritime Forces Pacific', fr:'Forces maritimes du Pacifique (FMAR(P))', d:'CAF Pacific naval command (Esquimalt); relays NTWC tsunami messages.'},
+  {a:'MELCCFP', en:'Min. de l’Environnement, de la Lutte contre les ch. climatiques, de la Faune et des Parcs', fr:'MELCCFP', d:'Quebec environment ministry; hosts DEH.'},
+  {a:'MSI', en:'Min. de la Sécurité intérieure (QC)', fr:'Ministère de la Sécurité intérieure', d:'Quebec public-security ministry (machinery rename from MSP referenced in SOPFEU MoG documentation — verify).'},
+  {a:'PENS', en:'Provincial Emergency Notification System (BC)', fr:'Système provincial de notification d’urgence (C.-B.)', d:'BC-internal cascade (calls, emails, faxes) for tsunami warnings — parallel to Alert Ready.'},
+  {a:'RSMC', en:'Regional Specialized Meteorological Centre', fr:'Centre météorologique régional spécialisé (CMRS)', d:'WMO designation — RSMC Montréal at CMC Dorval = Environmental Emergency Response.'},
+  {a:'SUPREME', en:'Surveillance & Prévention des Effets sur la Santé des Vagues de Chaleur — INSPQ', fr:'SUPREME', d:'Quebec heat-health surveillance system (INSPQ).'},
+];
+
+/* ============================================================
+   Render
+   ============================================================ */
+const NODES_BY_ID = {};
+NODES.forEach(n => NODES_BY_ID[n.id] = n);
+
+/* Validate connections refer to existing nodes */
+const MISSING = [];
+CONNECTIONS.forEach((c,i)=>{
+  if(!NODES_BY_ID[c.f]) MISSING.push('conn['+i+'].from='+c.f);
+  if(!NODES_BY_ID[c.t]) MISSING.push('conn['+i+'].to='+c.t);
+});
+if(MISSING.length) console.warn('Missing node refs:', MISSING);
+
+/* Pillar -> stroke colour */
+function pillarStroke(p){
+  return ({obs:C.steel, fcst:C.sage, diss:C.amber, resp:C.brick})[p] || C.steel;
+}
+
+/* Compute node stroke based on border type */
+function strokeFor(n){
+  if(n.border === 'us')     return {c:C.usblue,   w:2,   dash:''};
+  if(n.border === 'gov')    return {c:C.gov,      w:1.5, dash:'4 3'};
+  if(n.border === 'future') return {c:C.copper,   w:1.5, dash:'4 3'};
+  return {c:pillarStroke(n.pillar), w:1.5, dash:''};
+}
+
+/* Bounding-box overlap check */
+function rectsOverlap(a,b){
+  return !(a.x+a.w <= b.x || b.x+b.w <= a.x || a.y+a.h <= b.y || b.y+b.h <= a.y);
+}
+function checkOverlaps(){
+  const N = NODES.filter(n=>!n.isCluster);
+  for(let i=0;i<N.length;i++) for(let j=i+1;j<N.length;j++){
+    if(rectsOverlap(N[i],N[j])) console.warn('OVERLAP:', N[i].id,'vs',N[j].id);
+  }
+}
+checkOverlaps();
+
+/* === Render bands === */
+const bandsG = document.getElementById('bands');
+BANDS.forEach((b,i)=>{
+  const bg = document.createElementNS('http://www.w3.org/2000/svg','rect');
+  bg.setAttribute('class','band-bg');
+  bg.setAttribute('x', 0); bg.setAttribute('y', b.y0);
+  bg.setAttribute('width', 1600); bg.setAttribute('height', b.y1 - b.y0);
+  bg.setAttribute('opacity', (i%2 ? 0.25 : 0.45));
+  bandsG.appendChild(bg);
+
+  const lbl = document.createElementNS('http://www.w3.org/2000/svg','text');
+  lbl.setAttribute('class','band-label');
+  lbl.setAttribute('x', 12);
+  lbl.setAttribute('y', b.y0 + 14);
+  lbl.textContent = b.label;
+  bandsG.appendChild(lbl);
+
+  const rule = document.createElementNS('http://www.w3.org/2000/svg','line');
+  rule.setAttribute('class','band-rule');
+  rule.setAttribute('x1', 0); rule.setAttribute('x2', 1600);
+  rule.setAttribute('y1', b.y0); rule.setAttribute('y2', b.y0);
+  bandsG.appendChild(rule);
+});
+
+/* === Render nodes === */
+const nodesG = document.getElementById('nodes');
+
+function nodeAnchor(n, side){
+  switch(side){
+    case 'top':    return [n.x + n.w/2, n.y];
+    case 'bottom': return [n.x + n.w/2, n.y + n.h];
+    case 'left':   return [n.x,         n.y + n.h/2];
+    case 'right':  return [n.x + n.w,   n.y + n.h/2];
+  }
+}
+function chooseAnchors(a,b){
+  const cax = a.x + a.w/2, cay = a.y + a.h/2;
+  const cbx = b.x + b.w/2, cby = b.y + b.h/2;
+  const dx = cbx - cax, dy = cby - cay;
+  let sa, sb;
+  if(Math.abs(dy) > Math.abs(dx)){
+    sa = dy > 0 ? 'bottom' : 'top';
+    sb = dy > 0 ? 'top'    : 'bottom';
+  } else {
+    sa = dx > 0 ? 'right'  : 'left';
+    sb = dx > 0 ? 'left'   : 'right';
+  }
+  return [sa, sb];
+}
+
+function svgEl(tag, attrs){
+  const e = document.createElementNS('http://www.w3.org/2000/svg', tag);
+  for(const k in attrs) e.setAttribute(k, attrs[k]);
+  return e;
+}
+
+/* Render cluster containers first (so they sit behind their children) */
+NODES.filter(n=>n.isCluster).forEach(n=>{
+  const g = svgEl('g', {class:'node cluster', 'data-id':n.id});
+  const r = svgEl('rect', {
+    x:n.x, y:n.y, width:n.w, height:n.h, rx:8, ry:8,
+    fill:'transparent', stroke:C.copper, 'stroke-width':1.5,
+  });
+  g.appendChild(r);
+  const t = svgEl('text', {
+    x:n.x + n.w/2, y:n.y + 18, 'text-anchor':'middle',
+    'font-size':12, 'font-weight':500, 'letter-spacing':'0.14em',
+    fill:C.copper, 'font-family':'Fraunces',
+  });
+  t.textContent = (n.en||'').toUpperCase();
+  g.appendChild(t);
+  nodesG.appendChild(g);
+});
+
+/* Render regular nodes */
+NODES.filter(n=>!n.isCluster).forEach(n=>{
+  const g = svgEl('g', {class:'node','data-id':n.id});
+  const s = strokeFor(n);
+  const r = svgEl('rect', {
+    x:n.x, y:n.y, width:n.w, height:n.h,
+    rx: n.isPill ? n.h/2 : (n.isHeader ? 3 : 4),
+    ry: n.isPill ? n.h/2 : (n.isHeader ? 3 : 4),
+    fill: n.isHeader ? C.copper : C.bgNode,
+    stroke: n.isHeader ? C.copper : s.c,
+    'stroke-width': s.w,
+    'stroke-dasharray': s.dash || '',
+  });
+  g.appendChild(r);
+
+  // EN text
+  const en = svgEl('text', {
+    x: n.x + n.w/2, y: n.y + (n.isHeader? n.h/2+4 : (n.fr ? 20 : (n.code? 22 : n.h/2+4))),
+    'text-anchor':'middle',
+    'font-size': n.isHeader ? 11 : 12,
+    'font-weight': n.isHeader ? 500 : 400,
+    'letter-spacing': n.isHeader ? '0.12em' : '0',
+    'font-family':'Fraunces',
+    fill: n.isHeader ? '#1a1208' : C.ink,
+  });
+  // Truncate / break if too long
+  const enText = n.en || '';
+  en.textContent = enText;
+  g.appendChild(en);
+
+  // FR text
+  if(n.fr && !n.isHeader){
+    const fr = svgEl('text', {
+      x: n.x + n.w/2, y: n.y + 35, 'text-anchor':'middle',
+      'font-size': 10, 'font-style':'italic',
+      'font-family':'Fraunces', fill: C.inkDim,
+    });
+    fr.textContent = n.fr;
+    g.appendChild(fr);
+  }
+
+  // Code text
+  if(n.code && !n.isHeader){
+    const codeY = n.h >= 70 ? n.y + n.h - 9 : n.y + n.h - 7;
+    const code = svgEl('text', {
+      x: n.x + n.w/2, y: codeY, 'text-anchor':'middle',
+      'font-size': 8, 'font-family':'JetBrains Mono', fill: C.inkDim,
+    });
+    code.textContent = n.code;
+    g.appendChild(code);
+  }
+
+  // Special: WildFireSat year tag
+  if(n.id === 'WFSAT'){
+    const tag = svgEl('text', {
+      x: n.x + n.w/2, y: n.y + n.h - 7, 'text-anchor':'middle',
+      'font-size': 8, 'font-family':'JetBrains Mono', fill: C.copper,
+    });
+    tag.textContent = '2029 re-procurement target';
+    g.appendChild(tag);
+  }
+
+  nodesG.appendChild(g);
+});
+
+/* === Render connections === */
+const connsG = document.getElementById('connections');
+
+const TYPE_STYLE = {
+  AUTH:   {color:'#b08b5a', width:1.4,  dash:'',     marker:'arrow-AUTH'},
+  DATA:   {color:'#5d8a7c', width:1.4,  dash:'',     marker:'arrow-DATA'},
+  ALERT:  {color:'#a06868', width:2.0,  dash:'',     marker:'arrow-ALERT'},
+  PEER:   {color:'#6b7d8c', width:1.2,  dash:'7 4',  marker:'diamond-PEER', markerStart:'diamond-PEER'},
+  HEALTH: {color:'#7a8a9c', width:1.4,  dash:'',     marker:'arrow-HEALTH'},
+  FB:     {color:'#5a5a5a', width:1.0,  dash:'1 3',  marker:'arrow-FB'},
+};
+
+const adjacency = {}; // id -> [connIdx, ...]
+function pushAdj(id, idx){ (adjacency[id] = adjacency[id]||[]).push(idx); }
+
+CONNECTIONS.forEach((c, idx)=>{
+  const A = NODES_BY_ID[c.f]; const B = NODES_BY_ID[c.t];
+  if(!A || !B) return;
+  const [sa, sb] = chooseAnchors(A, B);
+  const [ax, ay] = nodeAnchor(A, sa);
+  const [bx, by] = nodeAnchor(B, sb);
+
+  // Bézier control points pulled in the direction the line leaves the node
+  const dx = bx - ax, dy = by - ay;
+  const distY = Math.abs(dy);
+  // Bend mostly vertically since the diagram is vertical-flow
+  let c1x, c1y, c2x, c2y;
+  if(sa === 'bottom' || sa === 'top'){
+    c1x = ax;             c1y = ay + (sa==='bottom'? distY*0.35 : -distY*0.35);
+    c2x = bx;             c2y = by + (sb==='bottom'? distY*0.35 : -distY*0.35);
+  } else {
+    c1x = ax + (sa==='right'? Math.abs(dx)*0.35 : -Math.abs(dx)*0.35); c1y = ay;
+    c2x = bx + (sb==='right'? Math.abs(dx)*0.35 : -Math.abs(dx)*0.35); c2y = by;
+  }
+  const d = `M ${ax} ${ay} C ${c1x} ${c1y}, ${c2x} ${c2y}, ${bx} ${by}`;
+  const st = TYPE_STYLE[c.type] || TYPE_STYLE.DATA;
+
+  const path = svgEl('path', {
+    class: 'conn',
+    d: d, stroke: st.color, 'stroke-width': st.width,
+    'stroke-dasharray': st.dash || '',
+    'marker-end': 'url(#'+st.marker+')',
+    'data-idx': idx,
+    'data-from': c.f,
+    'data-to': c.t,
+    'data-chains': (c.chains||[]).join(','),
+    'data-type': c.type,
+    opacity: 0.78,
+  });
+  if(st.markerStart) path.setAttribute('marker-start','url(#'+st.markerStart+')');
+  connsG.appendChild(path);
+
+  pushAdj(c.f, idx); pushAdj(c.t, idx);
+});
+
+/* ============================================================
+   Interactivity
+   ============================================================ */
+const tooltip = document.getElementById('tooltip');
+const detailPanel = document.getElementById('detail-panel');
+const detailBody = document.getElementById('detail-body');
+const canvasWrap = document.getElementById('canvas-wrap');
+const svg = document.getElementById('diagram');
+
+let selectedId = null;
+let activeChain = null;
+
+function nodeEl(id){ return document.querySelector('.node[data-id="'+CSS.escape(id)+'"]'); }
+function connEls(){ return document.querySelectorAll('.conn'); }
+function nodeEls(){ return document.querySelectorAll('.node'); }
+
+function resetView(){
+  selectedId = null; activeChain = null;
+  nodeEls().forEach(el=>{ el.classList.remove('dim','highlight','highlight-pulse'); });
+  connEls().forEach(el=>{ el.classList.remove('dim','hi'); el.setAttribute('opacity', 0.78); });
+  detailPanel.classList.remove('open');
+  document.querySelectorAll('.chip[data-chain]').forEach(c=>c.classList.remove('active'));
+}
+
+function isolateNode(id){
+  selectedId = id;
+  activeChain = null;
+  document.querySelectorAll('.chip[data-chain]').forEach(c=>c.classList.remove('active'));
+  const adj = adjacency[id] || [];
+  const neighbours = new Set([id]);
+  adj.forEach(i=>{ neighbours.add(CONNECTIONS[i].f); neighbours.add(CONNECTIONS[i].t); });
+  nodeEls().forEach(el=>{
+    const nid = el.dataset.id;
+    if(neighbours.has(nid)){ el.classList.remove('dim'); }
+    else { el.classList.add('dim'); el.classList.remove('highlight'); }
+  });
+  const sel = nodeEl(id); if(sel){ sel.classList.remove('dim'); sel.classList.add('highlight','highlight-pulse'); setTimeout(()=>sel.classList.remove('highlight-pulse'),650); }
+  connEls().forEach(el=>{
+    const i = parseInt(el.dataset.idx,10);
+    if(adj.includes(i)){ el.classList.remove('dim'); el.classList.add('hi'); el.setAttribute('opacity',1); el.setAttribute('stroke-width', (parseFloat(el.getAttribute('stroke-width'))||1.4)+0.6); }
+    else { el.classList.add('dim'); el.classList.remove('hi'); el.setAttribute('opacity',0.05); }
+  });
+  showDetailPanel(id);
+}
+
+function filterChain(ch){
+  selectedId = null;
+  activeChain = ch;
+  detailPanel.classList.remove('open');
+  document.querySelectorAll('.chip[data-chain]').forEach(c=>c.classList.toggle('active', c.dataset.chain===ch));
+  const inChain = new Set();
+  CONNECTIONS.forEach((c)=>{ if((c.chains||[]).includes(ch)){ inChain.add(c.f); inChain.add(c.t); } });
+  nodeEls().forEach(el=>{
+    const nid = el.dataset.id;
+    if(inChain.has(nid) || NODES_BY_ID[nid].isCluster){ el.classList.remove('dim'); }
+    else { el.classList.add('dim'); }
+  });
+  connEls().forEach(el=>{
+    const chains = (el.dataset.chains||'').split(',');
+    if(chains.includes(ch)){ el.classList.remove('dim'); el.setAttribute('opacity', 1); }
+    else { el.classList.add('dim'); el.setAttribute('opacity', 0.03); }
+  });
+}
+
+function showDetailPanel(id){
+  const n = NODES_BY_ID[id];
+  if(!n) return;
+  const adj = adjacency[id] || [];
+  const out = [], inn = [];
+  adj.forEach(i=>{
+    const c = CONNECTIONS[i];
+    if(c.f === id) out.push(c); else inn.push(c);
+  });
+  const chainGroup = (arr, dir) => {
+    const byChain = {};
+    arr.forEach(c=>{
+      const chains = (c.chains && c.chains.length) ? c.chains : ['—'];
+      chains.forEach(ch => { (byChain[ch] = byChain[ch]||[]).push(c); });
+    });
+    let html = '';
+    Object.keys(byChain).sort().forEach(ch=>{
+      html += '<div style="font-family:JetBrains Mono;font-size:9px;color:var(--copper);margin-top:6px;letter-spacing:.06em;">CHAIN '+ch+'</div>';
+      byChain[ch].forEach(c=>{
+        const other = (c.f===id) ? NODES_BY_ID[c.t] : NODES_BY_ID[c.f];
+        if(!other) return;
+        const arrow = dir==='out' ? '→' : '←';
+        html += '<div class="conn-row '+dir+'">'+arrow+' <span class="target">'+other.en+'</span> <span class="chains">'+c.type+'</span><span class="src">'+c.src+'</span></div>';
+      });
+    });
+    return html;
+  };
+  detailBody.innerHTML =
+    '<h2>'+(n.en||'')+'</h2>'+
+    (n.fr?'<span class="fr">'+n.fr+'</span>':'')+
+    (n.code?'<div class="meta-line">'+n.code+'</div>':'')+
+    '<div class="meta-line">'+ (n.pillar?n.pillar.toUpperCase():'') + (n.jur?' · '+n.jur:'') +'</div>'+
+    (n.mandate?'<p class="mandate">'+n.mandate+'</p>':'')+
+    (out.length? '<h3>Outgoing ('+out.length+')</h3>'+chainGroup(out,'out'):'')+
+    (inn.length? '<h3>Incoming ('+inn.length+')</h3>'+chainGroup(inn,'in'):'');
+  detailPanel.classList.add('open');
+}
+
+/* Hover tooltips */
+let hoverTimer = null;
+document.querySelectorAll('.node').forEach(el=>{
+  el.addEventListener('mouseenter', e=>{
+    if(el.classList.contains('cluster')) return;
+    const n = NODES_BY_ID[el.dataset.id]; if(!n) return;
+    tooltip.innerHTML =
+      '<strong>'+(n.en||'')+'</strong>'+
+      (n.fr?'<span class="fr">'+n.fr+'</span>':'')+
+      (n.code?'<span class="meta">'+n.code+'</span>':'')+
+      (n.mandate?'<span class="mandate">'+n.mandate+'</span>':'');
+    tooltip.style.display = 'block';
+  });
+  el.addEventListener('mousemove', e=>{
+    const r = canvasWrap.getBoundingClientRect();
+    const px = e.clientX - r.left + 14;
+    const py = e.clientY - r.top + 14;
+    const tw = tooltip.offsetWidth, th = tooltip.offsetHeight;
+    const cx = Math.min(px, r.width - tw - 8);
+    const cy = Math.min(py, r.height - th - 8);
+    tooltip.style.left = cx+'px';
+    tooltip.style.top = cy+'px';
+  });
+  el.addEventListener('mouseleave', ()=>{ tooltip.style.display = 'none'; });
+  el.addEventListener('click', e=>{
+    e.stopPropagation();
+    if(el.classList.contains('cluster')) return;
+    isolateNode(el.dataset.id);
+  });
+});
+
+/* background click resets */
+svg.addEventListener('click', e=>{
+  if(e.target === svg || e.target.classList.contains('band-bg') || e.target.tagName==='text' && e.target.classList.contains('band-label')){
+    resetView();
+  }
+});
+document.addEventListener('keydown', e=>{
+  if(e.key === 'Escape'){ resetView(); }
+});
+
+/* Chain chips */
+document.querySelectorAll('.chip[data-chain]').forEach(chip=>{
+  chip.addEventListener('click', ()=>{
+    const ch = chip.dataset.chain;
+    if(activeChain === ch){ resetView(); }
+    else { filterChain(ch); }
+  });
+});
+
+document.getElementById('reset-btn').addEventListener('click', resetView);
+document.getElementById('detail-close').addEventListener('click', resetView);
+
+/* Glossary */
+const glossaryPanel = document.getElementById('glossary-panel');
+const glossaryList = document.getElementById('glossary-list');
+const glossarySearch = document.getElementById('glossary-search');
+function renderGlossary(filter){
+  filter = (filter||'').toUpperCase().trim();
+  glossaryList.innerHTML = GLOSSARY
+    .filter(g => !filter || g.a.includes(filter) || (g.en||'').toUpperCase().includes(filter) || (g.fr||'').toUpperCase().includes(filter))
+    .sort((a,b)=>a.a.localeCompare(b.a))
+    .map(g=>'<div class="gloss-item"><div class="acr">'+g.a+'</div><div class="en">'+g.en+'</div>'+(g.fr?'<div class="fr">'+g.fr+'</div>':'')+(g.d?'<div class="desc">'+g.d+'</div>':'')+'</div>')
+    .join('');
+}
+renderGlossary('');
+document.getElementById('glossary-btn').addEventListener('click', ()=>glossaryPanel.classList.toggle('open'));
+document.getElementById('glossary-close').addEventListener('click', ()=>glossaryPanel.classList.remove('open'));
+glossarySearch.addEventListener('input', e=>renderGlossary(e.target.value));
+
+/* Legend toggle */
+const legend = document.getElementById('legend');
+document.getElementById('legend-toggle').addEventListener('click', ()=>{
+  legend.classList.toggle('collapsed');
+  document.getElementById('legend-toggle').textContent = legend.classList.contains('collapsed') ? 'expand' : 'collapse';
+});
+
+/* ============================================================
+   Pan & Zoom
+   ============================================================ */
+let vb = {x:0, y:0, w:1600, h:2200};
+function applyVB(){ svg.setAttribute('viewBox', vb.x+' '+vb.y+' '+vb.w+' '+vb.h); }
+
+let isPanning = false, panStart = null, vbStart = null;
+svg.addEventListener('mousedown', e=>{
+  if(e.target.closest('.node') && !e.target.closest('.cluster')) return;
+  isPanning = true; svg.classList.add('grabbing');
+  panStart = {x:e.clientX, y:e.clientY};
+  vbStart = {...vb};
+});
+window.addEventListener('mousemove', e=>{
+  if(!isPanning) return;
+  const r = svg.getBoundingClientRect();
+  const sx = vb.w / r.width, sy = vb.h / r.height;
+  vb.x = vbStart.x - (e.clientX - panStart.x) * sx;
+  vb.y = vbStart.y - (e.clientY - panStart.y) * sy;
+  applyVB();
+});
+window.addEventListener('mouseup', ()=>{ isPanning = false; svg.classList.remove('grabbing'); });
+
+svg.addEventListener('wheel', e=>{
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  const mx = e.clientX - r.left, my = e.clientY - r.top;
+  const px = vb.x + (mx / r.width)  * vb.w;
+  const py = vb.y + (my / r.height) * vb.h;
+  const factor = e.deltaY > 0 ? 1.12 : 0.89;
+  vb.w *= factor; vb.h *= factor;
+  vb.w = Math.max(200, Math.min(3200, vb.w));
+  vb.h = Math.max(275, Math.min(4400, vb.h));
+  vb.x = px - (mx / r.width)  * vb.w;
+  vb.y = py - (my / r.height) * vb.h;
+  applyVB();
+},{passive:false});
+
+document.getElementById('zoom-in').addEventListener('click', ()=>{
+  const cx = vb.x + vb.w/2, cy = vb.y + vb.h/2;
+  vb.w *= 0.82; vb.h *= 0.82;
+  vb.x = cx - vb.w/2; vb.y = cy - vb.h/2;
+  applyVB();
+});
+document.getElementById('zoom-out').addEventListener('click', ()=>{
+  const cx = vb.x + vb.w/2, cy = vb.y + vb.h/2;
+  vb.w *= 1.22; vb.h *= 1.22;
+  vb.x = cx - vb.w/2; vb.y = cy - vb.h/2;
+  applyVB();
+});
+document.getElementById('zoom-fit').addEventListener('click', ()=>{
+  vb = {x:0,y:0,w:1600,h:2200}; applyVB();
+});
+
+/* touch pan/zoom */
+let touches = [];
+svg.addEventListener('touchstart', e=>{
+  touches = [...e.touches].map(t=>({x:t.clientX,y:t.clientY}));
+  vbStart = {...vb};
+},{passive:true});
+svg.addEventListener('touchmove', e=>{
+  e.preventDefault();
+  const r = svg.getBoundingClientRect();
+  if(e.touches.length === 1 && touches.length === 1){
+    const sx = vb.w / r.width, sy = vb.h / r.height;
+    vb.x = vbStart.x - (e.touches[0].clientX - touches[0].x) * sx;
+    vb.y = vbStart.y - (e.touches[0].clientY - touches[0].y) * sy;
+    applyVB();
+  } else if(e.touches.length >= 2 && touches.length >= 2){
+    const d0 = Math.hypot(touches[0].x - touches[1].x, touches[0].y - touches[1].y);
+    const d1 = Math.hypot(e.touches[0].clientX - e.touches[1].clientX, e.touches[0].clientY - e.touches[1].clientY);
+    const factor = d0 / d1;
+    const mx = (e.touches[0].clientX + e.touches[1].clientX)/2 - r.left;
+    const my = (e.touches[0].clientY + e.touches[1].clientY)/2 - r.top;
+    const px = vbStart.x + (mx / r.width) * vbStart.w;
+    const py = vbStart.y + (my / r.height) * vbStart.h;
+    vb.w = Math.max(200, Math.min(3200, vbStart.w * factor));
+    vb.h = Math.max(275, Math.min(4400, vbStart.h * factor));
+    vb.x = px - (mx / r.width) * vb.w;
+    vb.y = py - (my / r.height) * vb.h;
+    applyVB();
+  }
+},{passive:false});
+
+/* Ensure every acronym appearing in node code has a glossary entry warning */
+const acrSet = new Set(GLOSSARY.map(g=>g.a));
+const txt = NODES.map(n=>(n.code||'')+' '+(n.en||'')).join(' ');
+const matches = txt.match(/\b[A-Z]{2,7}(?:-[A-Z0-9]+)?\b/g) || [];
+const unique = [...new Set(matches)];
+const missing = unique.filter(a => !acrSet.has(a) && !['I','II','III','IV','V','OEM','HRM','EM','MOH','ON','BC','AB','SK','MB','QC','NB','NS','PE','NL','NT','YT','NU','LTE','TV','XML','PDF','SAR','CSC','BSC','ATC','VHF','SAR','CCG','NWS','MOH','MWS','EPA','MOU','CAF','UN','OACI','OMI','OMM','ASPC','SP','TBS','HC','HRM'].includes(a));
+if(missing.length) console.info('Acronyms without glossary entries:', missing);
+</script>
+</body>
+</html>
