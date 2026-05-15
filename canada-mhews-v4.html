@@ -186,7 +186,7 @@
   </div>
 </div>
 <div class="canvas-wrap" id="canvas-wrap">
-  <svg class="diagram" id="diagram" viewBox="0 0 1600 1990" preserveAspectRatio="xMidYMid meet">
+  <svg class="diagram" id="diagram" viewBox="0 0 1600 2190" preserveAspectRatio="xMidYMid meet">
     <defs>
       <marker id="arrow-AUTH" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#b08b5a"/></marker>
       <marker id="arrow-DATA" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5d8a7c"/></marker>
@@ -274,13 +274,13 @@ const C = {
 const BANDS = [
   {id:'1A', label:'1A · International Governance', y0:50,  y1:200},
   {id:'1B', label:'1B · Cross-Border Operational', y0:215, y1:360},
-  {id:'2',  label:'2 · Federal Forecast & Hazard Authority', y0:375, y1:650},
-  {id:'3',  label:'3 · Federal Coordination & Delivery', y0:665, y1:910},
-  {id:'4',  label:'4 · Provincial & Territorial', y0:925, y1:1380},
-  {id:'5',  label:'5 · Sub-national & Indigenous Operational', y0:1395, y1:1530},
-  {id:'6',  label:'6 · Municipal EM', y0:1545, y1:1635},
-  {id:'7',  label:'7 · Dissemination Channels', y0:1650, y1:1800},
-  {id:'8',  label:'8 · End Users', y0:1815, y1:1970},
+  {id:'2',  label:'2 · Federal Forecast & Hazard Authority', y0:580, y1:850},
+  {id:'3',  label:'3 · Federal Coordination & Delivery', y0:865, y1:1110},
+  {id:'4',  label:'4 · Provincial & Territorial', y0:1125, y1:1580},
+  {id:'5',  label:'5 · Sub-national & Indigenous Operational', y0:1595, y1:1730},
+  {id:'6',  label:'6 · Municipal EM', y0:1745, y1:1835},
+  {id:'7',  label:'7 · Dissemination Channels', y0:1850, y1:2000},
+  {id:'8',  label:'8 · End Users', y0:2015, y1:2170},
 ];
 
 /* ---------- NODES ----------
@@ -307,59 +307,71 @@ const NODES = [
   {id:'IMO',    en:'IMO', fr:'OMI', code:'Intl. Maritime Org.', x:1170, y:250, w:100, h:60, pillar:'resp', border:'us', mandate:'SOLAS/GMDSS standards; METAREA framework.'},
   {id:'CHART',  en:'Intl. Charter on Space & Major Disasters', fr:'Charte intl. Espace et catastrophes', code:'Activation mechanism', x:1290, y:250, w:230, h:76, pillar:'obs', border:'us', mandate:'Multi-agency satellite tasking on activation; CSA/CCMEO authorized user.'},
 
+  /* ---- Earth Observation & In-Situ Sensing Cluster (not a tier — floating cluster) ---- */
+  {id:'EO-CLUSTER', en:'Earth Observation & In-Situ Sensing', isCluster:true, x:60, y:378, w:1480, h:194, mandate:'Observational substrate feeding Canadian forecasting & hazard authorities.'},
+  {id:'RCM',     en:'RCM · RADARSAT Constellation', fr:'Mission de la Constellation RADARSAT', code:'CSA · 3 SAR sats · operational Nov 2019', x:80,   y:410, w:230, h:60, pillar:'obs', mandate:'Canada’s primary C-band SAR constellation; ~250k images/yr; daily Canadian coverage; up to 4 Arctic passes.'},
+  {id:'RS2',     en:'RADARSAT-2', fr:'RADARSAT-2', code:'MDA · CSA priority access · past design life', x:330,  y:410, w:170, h:60, pillar:'obs', mandate:'MDA-operated commercial SAR with CSA priority access; complements RCM.'},
+  {id:'SENT',    en:'Sentinel-1 / Sentinel-3', fr:'Sentinel-1 / Sentinel-3', code:'ESA Copernicus · free & open', x:520,  y:410, w:210, h:60, pillar:'obs', mandate:'European Copernicus SAR + ocean/thermal; ingested by CCMEO, CIS.'},
+  {id:'MODVIIRS',en:'MODIS / VIIRS / Landsat', fr:'MODIS / VIIRS / Landsat', code:'NASA · NOAA · USGS', x:750,  y:410, w:200, h:60, pillar:'obs', mandate:'US polar imagers; FIRMS active-fire feed to CWFIS; thermal anomaly + smoke products.'},
+  {id:'RADAR',   en:'ECCC Weather Radar + AWOS', fr:'Radars météo + AWOS d’ECCC', code:'C-band · 2017–23 refresh · national net', x:970,  y:410, w:230, h:60, pillar:'obs', mandate:'National ECCC C-band weather radar network and Automated Weather Observing System.'},
+  {id:'CNSN',    en:'CNSN + DART + tide gauges', fr:'RSNC + DART + marégraphes', code:'NRCan · NOAA-owned · DFO CHS', x:1220, y:410, w:300, h:60, pillar:'obs', mandate:'Cdn. National Seismograph Network (NRCan, 400+ stations) + NOAA-owned DART tsunami buoys + DFO/CHS tide gauges.'},
+  {id:'BUOY',    en:'Marine buoys + ship obs (VOS)', fr:'Bouées maritimes + observations navires', code:'ECCC + DFO + IMO VOS scheme', x:80,   y:492, w:280, h:60, pillar:'obs', mandate:'Open-water in-situ observations; Voluntary Observing Ships under IMO scheme.'},
+  {id:'AERO-OBS',en:'Airport AWOS + PIREPs', fr:'AWOS d’aéroport + comptes rendus pilotes', code:'NAV CANADA + ECCC', x:380,  y:492, w:240, h:60, pillar:'obs', mandate:'Aerodrome surface observations + pilot reports feeding CMACs.'},
+  {id:'IQ-OBS',  en:'Indigenous Knowledge · IQ', fr:'Savoir autochtone · IQ', code:'Inuit Qaujimajatuqangit · community validation', x:640,  y:492, w:280, h:60, pillar:'obs', mandate:'Community-validated environmental observation; Inuit Qaujimajatuqangit substrate behind SmartICE & SIKU.'},
+
   /* ---- Band 2: Federal Forecast & Hazard Authority ---- */
   /* ECCC MTL Cluster - container */
-  {id:'ECCC-MTL-CLUSTER', en:'ECCC Montreal Cluster', fr:'Grappe ECCC Montréal', x:60, y:400, w:260, h:236, isCluster:true, mandate:'Co-located federal met production & alerting hub.'},
-  {id:'CMC',    en:'CMC Dorval · RSMC Montréal', fr:'CMC Dorval · CMRS Montréal', code:'2121 Trans-Canada · NWP · VAAC · EER', x:80,   y:436, w:220, h:54, pillar:'fcst', mandate:'WMO RSMC for Environmental Emergency Response (atmospheric transport); ICAO Montréal VAAC; runs GEM/HRDPS NWP on SSC HPC (Harriet Brooks).'},
-  {id:'QSPC',   en:'QSPC + CMAC-East', fr:'CPSQ + CMAC-Est', code:'305 René-Lévesque O. · Lab. nat. mét. sévère', x:80,   y:498, w:220, h:54, pillar:'fcst', mandate:'Quebec storm prediction; CMAC-East aviation (TAF/GFA/CCFP/SIGMET CWUL); National Severe Weather Lab co-located.'},
-  {id:'STLAW',  en:'Centre St-Laurent / Biosphère', fr:'Centre Saint-Laurent / Biosphère', code:'CSL labs · ECCC research footprint', x:80,   y:560, w:220, h:54, pillar:'fcst', mandate:'ECCC aquatic-contaminant / water-hydrology research labs; Biosphère museum. Not in warning chain — institutional adjacency only.'},
+  {id:'ECCC-MTL-CLUSTER', en:'ECCC Montreal Cluster', fr:'Grappe ECCC Montréal', x:60, y:600, w:260, h:236, isCluster:true, mandate:'Co-located federal met production & alerting hub.'},
+  {id:'CMC',    en:'CMC Dorval · RSMC Montréal', fr:'CMC Dorval · CMRS Montréal', code:'2121 Trans-Canada · NWP · VAAC · EER', x:80,   y:636, w:220, h:54, pillar:'fcst', mandate:'WMO RSMC for Environmental Emergency Response (atmospheric transport); ICAO Montréal VAAC; runs GEM/HRDPS NWP on SSC HPC (Harriet Brooks).'},
+  {id:'QSPC',   en:'QSPC + CMAC-East', fr:'CPSQ + CMAC-Est', code:'305 René-Lévesque O. · Lab. nat. mét. sévère', x:80,   y:698, w:220, h:54, pillar:'fcst', mandate:'Quebec storm prediction; CMAC-East aviation (TAF/GFA/CCFP/SIGMET CWUL); National Severe Weather Lab co-located.'},
+  {id:'STLAW',  en:'Centre St-Laurent / Biosphère', fr:'Centre Saint-Laurent / Biosphère', code:'CSL labs · ECCC research footprint', x:80,   y:760, w:220, h:54, pillar:'fcst', mandate:'ECCC aquatic-contaminant / water-hydrology research labs; Biosphère museum. Not in warning chain — institutional adjacency only.'},
 
   /* Other SPCs */
-  {id:'PYSPC',  en:'Pacific SPC', fr:'CPS Pacifique', code:'Vancouver', x:340,  y:400, w:150, h:56, pillar:'fcst', mandate:'BC/Yukon storm prediction & CMAC-West.'},
-  {id:'PASPC',  en:'Prairie & Arctic SPC', fr:'CPS Prairies & Arctique', code:'Edmonton', x:340,  y:470, w:150, h:56, pillar:'fcst', mandate:'Prairies/territories storm prediction; CMAC-Central.'},
-  {id:'OSPC',   en:'Ontario SPC', fr:'CPS Ontario', code:'Toronto', x:340,  y:540, w:150, h:56, pillar:'fcst', mandate:'Ontario storm prediction & alerting.'},
-  {id:'ASPC',   en:'Atlantic SPC', fr:'CPS Atlantique', code:'Dartmouth', x:340,  y:610, w:150, h:56, pillar:'fcst', mandate:'Atlantic provinces met prediction.'},
+  {id:'PYSPC',  en:'Pacific SPC', fr:'CPS Pacifique', code:'Vancouver', x:340,  y:600, w:150, h:56, pillar:'fcst', mandate:'BC/Yukon storm prediction & CMAC-West.'},
+  {id:'PASPC',  en:'Prairie & Arctic SPC', fr:'CPS Prairies & Arctique', code:'Edmonton', x:340,  y:670, w:150, h:56, pillar:'fcst', mandate:'Prairies/territories storm prediction; CMAC-Central.'},
+  {id:'OSPC',   en:'Ontario SPC', fr:'CPS Ontario', code:'Toronto', x:340,  y:740, w:150, h:56, pillar:'fcst', mandate:'Ontario storm prediction & alerting.'},
+  {id:'ASPC',   en:'Atlantic SPC', fr:'CPS Atlantique', code:'Dartmouth', x:340,  y:810, w:150, h:56, pillar:'fcst', mandate:'Atlantic provinces met prediction.'},
 
   /* CHC + CIS */
-  {id:'CHC',    en:'CHC Dartmouth', fr:'CCO Dartmouth', code:'Cdn. Hurricane Centre', x:510,  y:400, w:160, h:60, pillar:'fcst', mandate:'Tropical cyclone bulletins; ingests NHC products.'},
-  {id:'CIS',    en:'CIS Ottawa', fr:'SCG Ottawa', code:'Cdn. Ice Service', x:510,  y:474, w:160, h:60, pillar:'fcst', mandate:'Sea-ice analysis & marine ice warnings.'},
+  {id:'CHC',    en:'CHC Dartmouth', fr:'CCO Dartmouth', code:'Cdn. Hurricane Centre', x:510,  y:600, w:160, h:60, pillar:'fcst', mandate:'Tropical cyclone bulletins; ingests NHC products.'},
+  {id:'CIS',    en:'CIS Ottawa', fr:'SCG Ottawa', code:'Cdn. Ice Service', x:510,  y:674, w:160, h:60, pillar:'fcst', mandate:'Sea-ice analysis & marine ice warnings.'},
 
   /* NRCan etc */
-  {id:'EQC',    en:'NRCan Earthquakes Canada', fr:'RNCan Séismes Canada', code:'CHIS · Sidney + Ottawa · CNSN', x:690,  y:400, w:200, h:60, pillar:'obs', mandate:'Canadian Hazards Info Service; operates 400+ CNSN stations; sole seismic authority nationally.'},
-  {id:'EEW',    en:'NRCan EEW System', fr:'RNCan Système A-PSS', code:'BC live May 2024 · ON/QC live 27 Nov 2025', x:690,  y:474, w:200, h:60, pillar:'fcst', mandate:'Operational EEW (10M+ Canadians covered). Public alerts via NPAS at M≥5/MMI≥IV; Technical Partners at M≥4/MMI≥III. Runs USGS ShakeAlert software.'},
-  {id:'CFS',    en:'NRCan CFS / CWFIS', fr:'RNCan SCF / SCIFC', code:'Cdn. Wildland Fire Info Sys.', x:690,  y:548, w:200, h:60, pillar:'obs', mandate:'Daily national fire danger & active-fire ingestion (incl. VIIRS).'},
-  {id:'CCMEO',  en:'NRCan CCMEO / EGS', fr:'RNCan CCT / SGU', code:'Earth obs. branch', x:690,  y:622, w:200, h:60, pillar:'obs', mandate:'RADARSAT/EO tasking; Charter authorized user.'},
+  {id:'EQC',    en:'NRCan Earthquakes Canada', fr:'RNCan Séismes Canada', code:'CHIS · Sidney + Ottawa · CNSN', x:690,  y:600, w:200, h:60, pillar:'obs', mandate:'Canadian Hazards Info Service; operates 400+ CNSN stations; sole seismic authority nationally.'},
+  {id:'EEW',    en:'NRCan EEW System', fr:'RNCan Système A-PSS', code:'BC live May 2024 · ON/QC live 27 Nov 2025', x:690,  y:674, w:200, h:60, pillar:'fcst', mandate:'Operational EEW (10M+ Canadians covered). Public alerts via NPAS at M≥5/MMI≥IV; Technical Partners at M≥4/MMI≥III. Runs USGS ShakeAlert software.'},
+  {id:'CFS',    en:'NRCan CFS / CWFIS', fr:'RNCan SCF / SCIFC', code:'Cdn. Wildland Fire Info Sys.', x:690,  y:748, w:200, h:60, pillar:'obs', mandate:'Daily national fire danger & active-fire ingestion (incl. VIIRS).'},
+  {id:'CCMEO',  en:'NRCan CCMEO / EGS', fr:'RNCan CCT / SGU', code:'Earth obs. branch', x:690,  y:822, w:200, h:60, pillar:'obs', mandate:'RADARSAT/EO tasking; Charter authorized user.'},
 
   /* CSA / WildFireSat / WSC / HC */
-  {id:'CSA',    en:'CSA', fr:'ASC', code:'Cdn. Space Agency · St-Hubert', x:910,  y:400, w:140, h:60, pillar:'obs', mandate:'RADARSAT/RCM ownership; WildFireSat lead; Charter authorised user.'},
-  {id:'WFSAT',  en:'WildFireSat', fr:'WildFireSat', code:'Contract cancelled 23 Apr 2026', x:910,  y:474, w:140, h:60, pillar:'obs', border:'future', mandate:'Spire/OroraTech prime contract terminated for convenience 23 Apr 2026 by PWGSC; CSA/NRCan/ECCC re-procurement, 2029 capability target.'},
-  {id:'WSC',    en:'WSC', fr:'RHC', code:'Water Survey of Canada', x:910,  y:548, w:140, h:60, pillar:'obs', mandate:'National hydrometric gauging; data to provincial flood centres.'},
-  {id:'CHS',    en:'DFO CHS', fr:'MPO SHC', code:'Cdn. Hydrographic Service', x:910,  y:622, w:140, h:60, pillar:'obs', mandate:'Tide/water-level prediction; tsunami planning support.'},
-  {id:'HC',     en:'Health Canada / AQHI', fr:'Santé Canada / CAS', code:'AQHI national programme', x:1070, y:400, w:170, h:60, pillar:'resp', mandate:'AQHI national co-lead; heat & smoke guidance.'},
-  {id:'PHAC',   en:'PHAC', fr:'ASPC', code:'Public Health Agency of Canada', x:1070, y:474, w:170, h:60, pillar:'resp', mandate:'National heat-health surveillance; vulnerable-population guidance.'},
-  {id:'CCCS',   en:'CCCS', fr:'CCSC', code:'Cdn. Centre for Climate Services', x:1070, y:548, w:170, h:60, pillar:'fcst', mandate:'Climate baselines & projections for risk knowledge pillar.'},
-  {id:'ONC',    en:'Ocean Networks Canada', fr:'Réseaux océaniques Canada', code:'UVic · cabled obs.', x:1070, y:622, w:170, h:60, pillar:'obs', mandate:'NEPTUNE/VENUS cabled observatories; tsunami/EEW input.'},
+  {id:'CSA',    en:'CSA', fr:'ASC', code:'Cdn. Space Agency · St-Hubert', x:910,  y:600, w:140, h:60, pillar:'obs', mandate:'RADARSAT/RCM ownership; WildFireSat lead; Charter authorised user.'},
+  {id:'WFSAT',  en:'WildFireSat', fr:'WildFireSat', code:'Contract cancelled 23 Apr 2026', x:910,  y:674, w:140, h:60, pillar:'obs', border:'future', mandate:'Spire/OroraTech prime contract terminated for convenience 23 Apr 2026 by PWGSC; CSA/NRCan/ECCC re-procurement, 2029 capability target.'},
+  {id:'WSC',    en:'WSC', fr:'RHC', code:'Water Survey of Canada', x:910,  y:748, w:140, h:60, pillar:'obs', mandate:'National hydrometric gauging; data to provincial flood centres.'},
+  {id:'CHS',    en:'DFO CHS', fr:'MPO SHC', code:'Cdn. Hydrographic Service', x:910,  y:822, w:140, h:60, pillar:'obs', mandate:'Tide/water-level prediction; tsunami planning support.'},
+  {id:'HC',     en:'Health Canada / AQHI', fr:'Santé Canada / CAS', code:'AQHI national programme', x:1070, y:600, w:170, h:60, pillar:'resp', mandate:'AQHI national co-lead; heat & smoke guidance.'},
+  {id:'PHAC',   en:'PHAC', fr:'ASPC', code:'Public Health Agency of Canada', x:1070, y:674, w:170, h:60, pillar:'resp', mandate:'National heat-health surveillance; vulnerable-population guidance.'},
+  {id:'CCCS',   en:'CCCS', fr:'CCSC', code:'Cdn. Centre for Climate Services', x:1070, y:748, w:170, h:60, pillar:'fcst', mandate:'Climate baselines & projections for risk knowledge pillar.'},
+  {id:'ONC',    en:'Ocean Networks Canada', fr:'Réseaux océaniques Canada', code:'UVic · cabled obs.', x:1070, y:822, w:170, h:60, pillar:'obs', mandate:'NEPTUNE/VENUS cabled observatories; tsunami/EEW input.'},
 
-  {id:'CTBTO',  en:'CTBTO Hydroacoustic', fr:'TICEN hydroacoustique', code:'Treaty network · tsunami input', x:1260, y:400, w:200, h:60, pillar:'obs', border:'us', mandate:'CTBT hydroacoustic data ingested for tsunami detection.'},
+  {id:'CTBTO',  en:'CTBTO Hydroacoustic', fr:'TICEN hydroacoustique', code:'Treaty network · tsunami input', x:1260, y:600, w:200, h:60, pillar:'obs', border:'us', mandate:'CTBT hydroacoustic data ingested for tsunami detection.'},
 
   /* ---- Band 3: Federal Coordination & Delivery ---- */
-  {id:'PSC',    en:'Public Safety Canada / GOC', fr:'Sécurité publique Canada / COG', code:'Government Operations Centre', x:60,   y:700, w:230, h:76, pillar:'resp', mandate:'National all-hazards 24/7 watch & federal coord lead.'},
-  {id:'PSC-REG',en:'PSC Regional Offices ×5', fr:'Bureaux régionaux SP', code:'PAC/PRA/ONT/QUE/ATL', x:60,   y:790, w:230, h:60, pillar:'resp', mandate:'Federal/PT bridge during emergencies.'},
-  {id:'ISC',    en:'ISC / EMAP', fr:'SAC / PAGU', code:'Emergency Management Assistance', x:310,  y:700, w:170, h:60, pillar:'resp', mandate:'First Nations on-reserve emergency funding & coord.'},
-  {id:'ISC-REG',en:'ISC Regional EM Coord.', fr:'Coord. RU régionaux SAC', code:'Per-region desks', x:310,  y:774, w:170, h:60, pillar:'resp', mandate:'Regional implementation of EMAP; evacuation coord with FNs.'},
-  {id:'CJOC',   en:'DND CJOC / Op LENTUS', fr:'MDN COIC / Op LENTUS', code:'Standing CAF DOMOPS framework', x:500,  y:700, w:200, h:60, pillar:'resp', mandate:'Standing CAF domestic-operations framework for PT support.'},
-  {id:'CCG-MCTS',en:'CCG MCTS', fr:'GCC SCTM', code:'Marine Comms & Traffic Services · 12 ctrs.', x:500,  y:774, w:200, h:76, pillar:'diss', mandate:'12 MCTS centres broadcast marine warnings (NAVWARN/CMB).'},
-  {id:'JRCC-V', en:'JRCC Victoria', fr:'CCOS Victoria', code:'Pacific SAR', x:720,  y:700, w:130, h:60, pillar:'resp', mandate:'Pacific JRCC; SAR coordination & marine alerting.'},
-  {id:'JRCC-T', en:'JRCC Trenton', fr:'CCOS Trenton', code:'Central SAR', x:860,  y:700, w:130, h:60, pillar:'resp', mandate:'Central JRCC; inland SAR coord (CASARA, RCM-SAR).'},
-  {id:'JRCC-H', en:'JRCC Halifax', fr:'CCOS Halifax', code:'Atlantic SAR', x:1000, y:700, w:130, h:60, pillar:'resp', mandate:'Atlantic JRCC; offshore SAR coord.'},
-  {id:'NAVCAN', en:'NAV CANADA', fr:'NAV CANADA', code:'ANS provider · 4 FICs · 2 MWOs', x:720,  y:774, w:200, h:60, pillar:'diss', mandate:'Issues PIREPs/SIGMETs; FICs in Kamloops/Edmonton/London/Québec.'},
-  {id:'TC',     en:'Transport Canada', fr:'Transports Canada', code:'Regulatory oversight', x:930,  y:774, w:170, h:60, pillar:'resp', mandate:'Civil aviation & marine safety regulator.'},
-  {id:'CRTC',   en:'CRTC', fr:'CRTC', code:'Tel.com regulator · WPAS', x:1110, y:774, w:160, h:60, pillar:'resp', mandate:'Mandated WPAS / Alert Ready compliance for carriers/BDUs.'},
-  {id:'PEL',    en:'Pelmorex NAAD', fr:'Pelmorex NAAD', code:'National Alert Aggregation & Disseminator', x:1140, y:700, w:230, h:60, pillar:'diss', mandate:'CAP-CP aggregation & distribution to Alert Ready partners.'},
-  {id:'CRC',    en:'Canadian Red Cross', fr:'Croix-Rouge canadienne', code:'PT-MOU sheltering partner', x:1290, y:774, w:170, h:60, pillar:'resp', mandate:'PT-MOU mass-sheltering & reception partner.'},
-  {id:'CIFFC',  en:'CIFFC', fr:'CIFFC', code:'Cdn. Interagency Forest Fire Centre · Winnipeg', x:1380, y:700, w:200, h:60, pillar:'resp', mandate:'National mutual-aid resource brokering for wildfire.'},
-  {id:'AFN',    en:'AFN', fr:'APN', code:'Assembly of First Nations', x:1380, y:836, w:170, h:60, pillar:'resp', mandate:'National FN political body; emergency policy advocacy.'},
-  {id:'ITK',    en:'ITK / ICC / MNC', fr:'ITK / CCI / RNM', code:'Inuit Tapiriit / Inuit Circumpolar / Métis', x:1190, y:836, w:180, h:60, pillar:'resp', mandate:'Inuit & Métis national bodies; Inuit Nunangat coordination.'},
+  {id:'PSC',    en:'Public Safety Canada / GOC', fr:'Sécurité publique Canada / COG', code:'Government Operations Centre', x:60,   y:900, w:230, h:76, pillar:'resp', mandate:'National all-hazards 24/7 watch & federal coord lead.'},
+  {id:'PSC-REG',en:'PSC Regional Offices ×5', fr:'Bureaux régionaux SP', code:'PAC/PRA/ONT/QUE/ATL', x:60,   y:990, w:230, h:60, pillar:'resp', mandate:'Federal/PT bridge during emergencies.'},
+  {id:'ISC',    en:'ISC / EMAP', fr:'SAC / PAGU', code:'Emergency Management Assistance', x:310,  y:900, w:170, h:60, pillar:'resp', mandate:'First Nations on-reserve emergency funding & coord.'},
+  {id:'ISC-REG',en:'ISC Regional EM Coord.', fr:'Coord. RU régionaux SAC', code:'Per-region desks', x:310,  y:974, w:170, h:60, pillar:'resp', mandate:'Regional implementation of EMAP; evacuation coord with FNs.'},
+  {id:'CJOC',   en:'DND CJOC / Op LENTUS', fr:'MDN COIC / Op LENTUS', code:'Standing CAF DOMOPS framework', x:500,  y:900, w:200, h:60, pillar:'resp', mandate:'Standing CAF domestic-operations framework for PT support.'},
+  {id:'CCG-MCTS',en:'CCG MCTS', fr:'GCC SCTM', code:'Marine Comms & Traffic Services · 12 ctrs.', x:500,  y:974, w:200, h:76, pillar:'diss', mandate:'12 MCTS centres broadcast marine warnings (NAVWARN/CMB).'},
+  {id:'JRCC-V', en:'JRCC Victoria', fr:'CCOS Victoria', code:'Pacific SAR', x:720,  y:900, w:130, h:60, pillar:'resp', mandate:'Pacific JRCC; SAR coordination & marine alerting.'},
+  {id:'JRCC-T', en:'JRCC Trenton', fr:'CCOS Trenton', code:'Central SAR', x:860,  y:900, w:130, h:60, pillar:'resp', mandate:'Central JRCC; inland SAR coord (CASARA, RCM-SAR).'},
+  {id:'JRCC-H', en:'JRCC Halifax', fr:'CCOS Halifax', code:'Atlantic SAR', x:1000, y:900, w:130, h:60, pillar:'resp', mandate:'Atlantic JRCC; offshore SAR coord.'},
+  {id:'NAVCAN', en:'NAV CANADA', fr:'NAV CANADA', code:'ANS provider · 4 FICs · 2 MWOs', x:720,  y:974, w:200, h:60, pillar:'diss', mandate:'Issues PIREPs/SIGMETs; FICs in Kamloops/Edmonton/London/Québec.'},
+  {id:'TC',     en:'Transport Canada', fr:'Transports Canada', code:'Regulatory oversight', x:930,  y:974, w:170, h:60, pillar:'resp', mandate:'Civil aviation & marine safety regulator.'},
+  {id:'CRTC',   en:'CRTC', fr:'CRTC', code:'Tel.com regulator · WPAS', x:1110, y:974, w:160, h:60, pillar:'resp', mandate:'Mandated WPAS / Alert Ready compliance for carriers/BDUs.'},
+  {id:'PEL',    en:'Pelmorex NAAD', fr:'Pelmorex NAAD', code:'National Alert Aggregation & Disseminator', x:1140, y:900, w:230, h:60, pillar:'diss', mandate:'CAP-CP aggregation & distribution to Alert Ready partners.'},
+  {id:'CRC',    en:'Canadian Red Cross', fr:'Croix-Rouge canadienne', code:'PT-MOU sheltering partner', x:1290, y:974, w:170, h:60, pillar:'resp', mandate:'PT-MOU mass-sheltering & reception partner.'},
+  {id:'CIFFC',  en:'CIFFC', fr:'CIFFC', code:'Cdn. Interagency Forest Fire Centre · Winnipeg', x:1380, y:900, w:200, h:60, pillar:'resp', mandate:'National mutual-aid resource brokering for wildfire.'},
+  {id:'AFN',    en:'AFN', fr:'APN', code:'Assembly of First Nations', x:1380, y:1036, w:170, h:60, pillar:'resp', mandate:'National FN political body; emergency policy advocacy.'},
+  {id:'ITK',    en:'ITK / ICC / MNC', fr:'ITK / CCI / RNM', code:'Inuit Tapiriit / Inuit Circumpolar / Métis', x:1190, y:1036, w:180, h:60, pillar:'resp', mandate:'Inuit & Métis national bodies; Inuit Nunangat coordination.'},
 
   /* ---- Band 4: Provincial & Territorial (13 columns) ---- */
   /* Columns 110w each, starting x=40, stride=118; y header at 950 */
@@ -460,11 +472,11 @@ PT_COLS.forEach(col => {
   // Header strip
   NODES.push({
     id:'PT-'+col.jur, en:col.jur, pillar:'resp', isHeader:true,
-    x:col.x, y:950, w:108, h:24, mandate:'Province/territory of '+col.jur+'.'
+    x:col.x, y:1150, w:108, h:24, mandate:'Province/territory of '+col.jur+'.'
   });
   list.forEach((e,i) => {
     NODES.push(Object.assign({}, e, {
-      x:col.x, y:980+i*96, w:108, h:88, pillar:e.pillar, jur:col.jur,
+      x:col.x, y:1180+i*96, w:108, h:88, pillar:e.pillar, jur:col.jur,
       isPT:true,
       // mandate kept
     }));
@@ -473,54 +485,54 @@ PT_COLS.forEach(col => {
 
 /* ---- Band 5: Sub-national & Indigenous Operational ---- */
 NODES.push(
-  {id:'NAN',     en:'NAN Joint Command', fr:'Commandement conjoint NAN', code:'Nishnawbe Aski Nation · 49 FNs', x:40,   y:1410, w:170, h:60, pillar:'resp', mandate:'Indigenous-led Joint Command structure (since 2022) coordinating evacuations with AFFES/EMO/SolGen/ISC/CAF.'},
-  {id:'FNESS',   en:'FNESS (BC)', fr:'FNESS (C.-B.)', code:'BC Tripartite MOU partner', x:225,  y:1410, w:140, h:60, pillar:'resp', mandate:'FN ES Society BC; signatory to Canada-BC-FNESS-FNLC Tripartite Memorandum under EDMA.'},
-  {id:'TCES',    en:'TCES (AB)', fr:'TCES (Alb.)', code:'Tribal Chiefs Emerg. Svcs', x:380,  y:1410, w:130, h:60, pillar:'resp', mandate:'Treaty 6/8 on-reserve emergency services org.'},
-  {id:'SKFN',    en:'SKFN EM', fr:'SKFN GU', code:'FSIN + SPSA + ISC', x:525,  y:1410, w:130, h:60, pillar:'resp', mandate:'Saskatchewan FN EM coord (FSIN-affiliated).'},
-  {id:'CA-ON',   en:'Conservation Authorities (ON)', fr:'Offices de protection (ON)', code:'36 CAs · Conservation Ontario', x:670,  y:1410, w:200, h:60, pillar:'fcst', mandate:'Delegated flood-forecast / floodplain authority under Conservation Authorities Act.'},
-  {id:'HQ',      en:'Hydro-Québec', fr:'Hydro-Québec', code:'Dam operator · EEW tech partner', x:885,  y:1410, w:130, h:60, pillar:'resp', mandate:'Major dam operator; ice-storm response; SOPFEU northern co-funder; EEW Technical Partner.'},
-  {id:'BCHY',    en:'BC Hydro', fr:'BC Hydro', code:'Columbia/Peace/Kootenay/Campbell', x:1030, y:1410, w:110, h:60, pillar:'resp', mandate:'BC dam operator; EEW Technical Partner.'},
-  {id:'MBHY',    en:'Manitoba Hydro', fr:'Manitoba Hydro', code:'Nelson/Churchill/Winnipeg', x:1155, y:1410, w:120, h:60, pillar:'resp', mandate:'Manitoba dam operator; flood/storm response.'},
-  {id:'FNHA',    en:'FNHA (BC)', fr:'ARSPN (C.-B.)', code:'BC HARS partner', x:1290, y:1410, w:130, h:60, pillar:'resp', mandate:'BC FN Health Authority; BC HARS heat-response partner.'},
-  {id:'SIKU',    en:'SIKU / SmartICE', fr:'SIKU / SmartICE', code:'Inuit-led obs. platforms', x:1435, y:1410, w:140, h:60, pillar:'obs', mandate:'Inuit-led sea-ice observation platforms (30+ northern communities).'},
-  {id:'MARPAC',  en:'MARPAC Esquimalt', fr:'FMAR(P) Esquimalt', code:'CAF MARPAC Ops Ctr — tsunami relay', x:40,   y:1480, w:200, h:44, pillar:'resp', mandate:'CF Maritime Forces Pacific Operations Centre — relays NTWC tsunami messages alongside EMCR.'},
-  {id:'PENS',    en:'BC PENS', fr:'PENS C.-B.', code:'Provincial Emerg. Notification Sys.', x:250,  y:1480, w:230, h:44, pillar:'diss', mandate:'BC-internal automated voice/email/fax cascade to local authorities/FNESS/RCMP/CCG — parallel to Alert Ready since 2022.'},
+  {id:'NAN',     en:'NAN Joint Command', fr:'Commandement conjoint NAN', code:'Nishnawbe Aski Nation · 49 FNs', x:40,   y:1610, w:170, h:60, pillar:'resp', mandate:'Indigenous-led Joint Command structure (since 2022) coordinating evacuations with AFFES/EMO/SolGen/ISC/CAF.'},
+  {id:'FNESS',   en:'FNESS (BC)', fr:'FNESS (C.-B.)', code:'BC Tripartite MOU partner', x:225,  y:1610, w:140, h:60, pillar:'resp', mandate:'FN ES Society BC; signatory to Canada-BC-FNESS-FNLC Tripartite Memorandum under EDMA.'},
+  {id:'TCES',    en:'TCES (AB)', fr:'TCES (Alb.)', code:'Tribal Chiefs Emerg. Svcs', x:380,  y:1610, w:130, h:60, pillar:'resp', mandate:'Treaty 6/8 on-reserve emergency services org.'},
+  {id:'SKFN',    en:'SKFN EM', fr:'SKFN GU', code:'FSIN + SPSA + ISC', x:525,  y:1610, w:130, h:60, pillar:'resp', mandate:'Saskatchewan FN EM coord (FSIN-affiliated).'},
+  {id:'CA-ON',   en:'Conservation Authorities (ON)', fr:'Offices de protection (ON)', code:'36 CAs · Conservation Ontario', x:670,  y:1610, w:200, h:60, pillar:'fcst', mandate:'Delegated flood-forecast / floodplain authority under Conservation Authorities Act.'},
+  {id:'HQ',      en:'Hydro-Québec', fr:'Hydro-Québec', code:'Dam operator · EEW tech partner', x:885,  y:1610, w:130, h:60, pillar:'resp', mandate:'Major dam operator; ice-storm response; SOPFEU northern co-funder; EEW Technical Partner.'},
+  {id:'BCHY',    en:'BC Hydro', fr:'BC Hydro', code:'Columbia/Peace/Kootenay/Campbell', x:1030, y:1610, w:110, h:60, pillar:'resp', mandate:'BC dam operator; EEW Technical Partner.'},
+  {id:'MBHY',    en:'Manitoba Hydro', fr:'Manitoba Hydro', code:'Nelson/Churchill/Winnipeg', x:1155, y:1610, w:120, h:60, pillar:'resp', mandate:'Manitoba dam operator; flood/storm response.'},
+  {id:'FNHA',    en:'FNHA (BC)', fr:'ARSPN (C.-B.)', code:'BC HARS partner', x:1290, y:1610, w:130, h:60, pillar:'resp', mandate:'BC FN Health Authority; BC HARS heat-response partner.'},
+  {id:'SIKU',    en:'SIKU / SmartICE', fr:'SIKU / SmartICE', code:'Inuit-led obs. platforms', x:1435, y:1610, w:140, h:60, pillar:'obs', mandate:'Inuit-led sea-ice observation platforms (30+ northern communities).'},
+  {id:'MARPAC',  en:'MARPAC Esquimalt', fr:'FMAR(P) Esquimalt', code:'CAF MARPAC Ops Ctr — tsunami relay', x:40,   y:1680, w:200, h:44, pillar:'resp', mandate:'CF Maritime Forces Pacific Operations Centre — relays NTWC tsunami messages alongside EMCR.'},
+  {id:'PENS',    en:'BC PENS', fr:'PENS C.-B.', code:'Provincial Emerg. Notification Sys.', x:250,  y:1680, w:230, h:44, pillar:'diss', mandate:'BC-internal automated voice/email/fax cascade to local authorities/FNESS/RCMP/CCG — parallel to Alert Ready since 2022.'},
 );
 
 /* ---- Band 6: Municipal EM ---- */
 const MUNI = [
-  {id:'M-MTL',  en:'Montréal CSC',   x:60,   y:1560},
-  {id:'M-TOR',  en:'Toronto OEM',    x:220,  y:1560},
-  {id:'M-VAN',  en:'Vancouver EMA',  x:380,  y:1560},
-  {id:'M-CGY',  en:'Calgary EMA',    x:540,  y:1560},
-  {id:'M-OTT',  en:'Ottawa OEM',     x:700,  y:1560},
-  {id:'M-EDM',  en:'Edmonton OEM',   x:860,  y:1560},
-  {id:'M-WPG',  en:'Winnipeg OEM',   x:1020, y:1560},
-  {id:'M-QC',   en:'Québec BSC',     x:1180, y:1560},
-  {id:'M-HFX',  en:'Halifax HRM',    x:1340, y:1560},
+  {id:'M-MTL',  en:'Montréal CSC',   x:60,   y:1760},
+  {id:'M-TOR',  en:'Toronto OEM',    x:220,  y:1760},
+  {id:'M-VAN',  en:'Vancouver EMA',  x:380,  y:1760},
+  {id:'M-CGY',  en:'Calgary EMA',    x:540,  y:1760},
+  {id:'M-OTT',  en:'Ottawa OEM',     x:700,  y:1760},
+  {id:'M-EDM',  en:'Edmonton OEM',   x:860,  y:1760},
+  {id:'M-WPG',  en:'Winnipeg OEM',   x:1020, y:1760},
+  {id:'M-QC',   en:'Québec BSC',     x:1180, y:1760},
+  {id:'M-HFX',  en:'Halifax HRM',    x:1340, y:1760},
 ];
 MUNI.forEach(m => NODES.push(Object.assign({}, m, {w:150, h:44, pillar:'resp', isPill:true, mandate:'Municipal emergency management office.'})));
 
 /* ---- Band 7: Dissemination channels (structural — no named broadcasters/carriers) ---- */
 NODES.push(
-  {id:'NAAD',    en:'NAAD / Pelmorex', fr:'ADNA / Pelmorex', code:'CAP-CP aggregator · live 2010', x:60,   y:1710, w:180, h:64, pillar:'diss', mandate:'CAP-CP aggregation backbone. Pelmorex operates under CRTC framework. Live June 2010; Alert Ready brand since 31 Mar 2015.'},
-  {id:'ALERTRDY',en:'Alert Ready / En Alerte', fr:'En Alerte / Alert Ready', code:'Public brand of NPAS', x:260,  y:1710, w:180, h:64, pillar:'diss', mandate:'Public-facing brand of NPAS. Twice-yearly tests under CRTC 2019-239.'},
-  {id:'WPAS',    en:'WPAS · LTE Cell Broadcast', fr:'SAP-SF · diffusion cellulaire', code:'CRTC 2017-91 · live 21 Apr 2018', x:460,  y:1710, w:200, h:64, pillar:'diss', mandate:'Wireless Public Alerting via LTE Cell Broadcast (ATIS 0700021). Mandatory for all wireless carriers.'},
-  {id:'BROADCAST',en:'Broadcast · radio · TV · cable · sat', fr:'Radio · télé · câble · satellite', code:'CRTC 2014-444 · live 31 Mar 2015', x:680,  y:1710, w:220, h:64, pillar:'diss', mandate:'OTA radio/TV + cable/satellite BDUs — mandatory NAAD distributors. CBC/SRC, private broadcasters, Pelmorex’s own TWN/MétéoMédia.'},
-  {id:'CMB',     en:'CCG Continuous Marine Bcast', fr:'GCC Diffusion maritime continue', code:'VHF Ch.16 · NAVTEX · SafetyNET', x:920,  y:1710, w:220, h:64, pillar:'diss', mandate:'CCG MCTS marine broadcast: VHF Ch.16 + 2182 kHz + NAVTEX 518 kHz / 490 kHz FR + SafetyNET (Inmarsat-C) / SafetyCast (Iridium).'},
-  {id:'FIC',     en:'NAV CANADA FICs', fr:'CIV de NAV CANADA', code:'Kamloops · Edmonton · London · Québec', x:1160, y:1710, w:200, h:64, pillar:'diss', mandate:'Flight Information Centres deliver SIGMET / AIRMET / VAA / PIREPs to pilots via 1-866-WXBRIEF / GOMÉTÉO.'},
-  {id:'INDIG_CH',en:'Indigenous parallel channels', fr:'Canaux parallèles autochtones', code:'Comm. FM · NAPS · hamlet VHF · sat', x:1380, y:1710, w:200, h:64, pillar:'diss', mandate:'Community FM, NAN Police door-to-door, hamlet HF/VHF, satellite phone trees — last-mile where Alert Ready coverage is degraded.'},
+  {id:'NAAD',    en:'NAAD / Pelmorex', fr:'ADNA / Pelmorex', code:'CAP-CP aggregator · live 2010', x:60,   y:1910, w:180, h:64, pillar:'diss', mandate:'CAP-CP aggregation backbone. Pelmorex operates under CRTC framework. Live June 2010; Alert Ready brand since 31 Mar 2015.'},
+  {id:'ALERTRDY',en:'Alert Ready / En Alerte', fr:'En Alerte / Alert Ready', code:'Public brand of NPAS', x:260,  y:1910, w:180, h:64, pillar:'diss', mandate:'Public-facing brand of NPAS. Twice-yearly tests under CRTC 2019-239.'},
+  {id:'WPAS',    en:'WPAS · LTE Cell Broadcast', fr:'SAP-SF · diffusion cellulaire', code:'CRTC 2017-91 · live 21 Apr 2018', x:460,  y:1910, w:200, h:64, pillar:'diss', mandate:'Wireless Public Alerting via LTE Cell Broadcast (ATIS 0700021). Mandatory for all wireless carriers.'},
+  {id:'BROADCAST',en:'Broadcast · radio · TV · cable · sat', fr:'Radio · télé · câble · satellite', code:'CRTC 2014-444 · live 31 Mar 2015', x:680,  y:1910, w:220, h:64, pillar:'diss', mandate:'OTA radio/TV + cable/satellite BDUs — mandatory NAAD distributors. CBC/SRC, private broadcasters, Pelmorex’s own TWN/MétéoMédia.'},
+  {id:'CMB',     en:'CCG Continuous Marine Bcast', fr:'GCC Diffusion maritime continue', code:'VHF Ch.16 · NAVTEX · SafetyNET', x:920,  y:1910, w:220, h:64, pillar:'diss', mandate:'CCG MCTS marine broadcast: VHF Ch.16 + 2182 kHz + NAVTEX 518 kHz / 490 kHz FR + SafetyNET (Inmarsat-C) / SafetyCast (Iridium).'},
+  {id:'FIC',     en:'NAV CANADA FICs', fr:'CIV de NAV CANADA', code:'Kamloops · Edmonton · London · Québec', x:1160, y:1910, w:200, h:64, pillar:'diss', mandate:'Flight Information Centres deliver SIGMET / AIRMET / VAA / PIREPs to pilots via 1-866-WXBRIEF / GOMÉTÉO.'},
+  {id:'INDIG_CH',en:'Indigenous parallel channels', fr:'Canaux parallèles autochtones', code:'Comm. FM · NAPS · hamlet VHF · sat', x:1380, y:1910, w:200, h:64, pillar:'diss', mandate:'Community FM, NAN Police door-to-door, hamlet HF/VHF, satellite phone trees — last-mile where Alert Ready coverage is degraded.'},
 );
 
 /* ---- Band 8: End Users ---- */
 NODES.push(
-  {id:'PUBLIC',  en:'General public', fr:'Grand public', x:50,  y:1840, w:200, h:60, pillar:'resp', mandate:'Receivers of Alert Ready / WPAS / broadcast / multi-channel alerting.'},
-  {id:'INDIG',   en:'Indigenous & remote communities', fr:'Communautés autochtones et éloignées', x:270, y:1840, w:240, h:60, pillar:'resp', mandate:'Communities relying on parallel channels where Alert Ready coverage is degraded (~42% of wildfire-related evacuees nationally).'},
-  {id:'EEWTP',   en:'EEW Technical Partners', fr:'Partenaires techniques A-PSS', code:'Transit · hospitals · gas/elec · bridges · school boards', x:530, y:1840, w:240, h:76, pillar:'resp', mandate:'Critical infrastructure receiving EEW alerts directly at M≥4/MMI≥III for automated protective actions.'},
-  {id:'MARINERS',en:'Mariners', fr:'Marins', x:790, y:1840, w:120, h:60, pillar:'resp', mandate:'Commercial / fishing / recreational mariners receiving NAVWARN / CMB / SOLAS messaging.'},
-  {id:'PILOTS',  en:'Pilots & ATC', fr:'Pilotes & ATC', x:930, y:1840, w:140, h:60, pillar:'resp', mandate:'Civil + commercial aviation; receivers of SIGMET / AIRMET / VAA via NAV CANADA FICs and ATS.'},
-  {id:'FRRESP',  en:'First responders', fr:'Premiers répondants', x:1090, y:1840, w:170, h:60, pillar:'resp', mandate:'Police / fire / EMS — feedback loop via SITREPs into provincial EMOs and GOC.'},
-  {id:'INDUSTRY',en:'Industry / CI operators', fr:'Industrie / infrastructure essentielle', x:1280, y:1840, w:230, h:60, pillar:'resp', mandate:'Energy, transport, telco critical-infrastructure operators.'},
+  {id:'PUBLIC',  en:'General public', fr:'Grand public', x:50,  y:2040, w:200, h:60, pillar:'resp', mandate:'Receivers of Alert Ready / WPAS / broadcast / multi-channel alerting.'},
+  {id:'INDIG',   en:'Indigenous & remote communities', fr:'Communautés autochtones et éloignées', x:270, y:2040, w:240, h:60, pillar:'resp', mandate:'Communities relying on parallel channels where Alert Ready coverage is degraded (~42% of wildfire-related evacuees nationally).'},
+  {id:'EEWTP',   en:'EEW Technical Partners', fr:'Partenaires techniques A-PSS', code:'Transit · hospitals · gas/elec · bridges · school boards', x:530, y:2040, w:240, h:76, pillar:'resp', mandate:'Critical infrastructure receiving EEW alerts directly at M≥4/MMI≥III for automated protective actions.'},
+  {id:'MARINERS',en:'Mariners', fr:'Marins', x:790, y:2040, w:120, h:60, pillar:'resp', mandate:'Commercial / fishing / recreational mariners receiving NAVWARN / CMB / SOLAS messaging.'},
+  {id:'PILOTS',  en:'Pilots & ATC', fr:'Pilotes & ATC', x:930, y:2040, w:140, h:60, pillar:'resp', mandate:'Civil + commercial aviation; receivers of SIGMET / AIRMET / VAA via NAV CANADA FICs and ATS.'},
+  {id:'FRRESP',  en:'First responders', fr:'Premiers répondants', x:1090, y:2040, w:170, h:60, pillar:'resp', mandate:'Police / fire / EMS — feedback loop via SITREPs into provincial EMOs and GOC.'},
+  {id:'INDUSTRY',en:'Industry / CI operators', fr:'Industrie / infrastructure essentielle', x:1280, y:2040, w:230, h:60, pillar:'resp', mandate:'Energy, transport, telco critical-infrastructure operators.'},
 );
 
 /* ---------- CONNECTIONS ----------
@@ -529,6 +541,29 @@ NODES.push(
    type codes: AUTH | DATA | ALERT | PEER | HEALTH | FB
 */
 const CONNECTIONS = [
+  /* === Earth Observation cluster → federal forecasting === */
+  {f:'CSA',     t:'RCM',     type:'AUTH', chains:['B','C','F'], src:'CSA owns and tasks RCM'},
+  {f:'RCM',     t:'CCMEO',   type:'DATA', chains:['B','C','F'], src:'RCM SAR → EGS for flood/ice mapping'},
+  {f:'RCM',     t:'CIS',     type:'DATA', chains:['D'],         src:'RCM SAR → CIS sea-ice analysis'},
+  {f:'RS2',     t:'CCMEO',   type:'DATA', chains:['B','F'],     src:'RADARSAT-2 commercial SAR with CSA priority access'},
+  {f:'RS2',     t:'CIS',     type:'DATA', chains:['D'],         src:'RADARSAT-2 → CIS ice products'},
+  {f:'ESA',     t:'SENT',    type:'AUTH', chains:['B','C','F'], src:'ESA operates Copernicus Sentinel constellation'},
+  {f:'SENT',    t:'CCMEO',   type:'DATA', chains:['B','C','F'], src:'Sentinel-1 SAR → EGS flood mapping; Sentinel-3 → environmental products'},
+  {f:'SENT',    t:'CIS',     type:'DATA', chains:['D'],         src:'Sentinel-1 → CIS ice analysis'},
+  {f:'NASA',    t:'MODVIIRS',type:'AUTH', chains:['C'],         src:'NASA operates MODIS (Terra/Aqua); joint VIIRS operator'},
+  {f:'USGS',    t:'MODVIIRS',type:'AUTH', chains:['C'],         src:'USGS Landsat operator'},
+  {f:'MODVIIRS',t:'CFS',     type:'DATA', chains:['C'],         src:'FIRMS active-fire detection → CWFIS hotspot ingest'},
+  {f:'RADAR',   t:'CMC',     type:'DATA', chains:['A','D','G'], src:'ECCC weather radar + AWOS → CMC + SPCs'},
+  {f:'CNSN',    t:'EQC',     type:'DATA', chains:['F'],         src:'CNSN seismic network operated by NRCan'},
+  {f:'CNSN',    t:'EEW',     type:'DATA', chains:['F'],         src:'CNSN feeds EEW algorithms'},
+  {f:'CNSN',    t:'NTWC',    type:'DATA', chains:['F'],         src:'Cdn. seismic data shared with NTWC'},
+  {f:'BUOY',    t:'CMC',     type:'DATA', chains:['A','D','G'], src:'Marine buoys + VOS → ECCC ingest'},
+  {f:'BUOY',    t:'CHC',     type:'DATA', chains:['G'],         src:'Marine buoys → CHC tropical-cyclone analysis'},
+  {f:'AERO-OBS',t:'CMC',     type:'DATA', chains:['E'],         src:'Airport AWOS + PIREPs → CMC / CMAC'},
+  {f:'AERO-OBS',t:'QSPC',    type:'DATA', chains:['E'],         src:'PIREPs → CMAC-East at QSPC site'},
+  {f:'IQ-OBS',  t:'SIKU',    type:'DATA', chains:['D'],         src:'Inuit Qaujimajatuqangit substrate for SmartICE/SIKU community platforms'},
+  {f:'IQ-OBS',  t:'CIS',     type:'DATA', chains:['D'],         src:'IQ community sea-ice observations feed CIS validation'},
+
   /* === International governance into Canadian operational === */
   {f:'WMO',  t:'CMC',     type:'AUTH', chains:['A','D','G'], src:'WMO RA IV — Cg-Ext-2025 outcomes'},
   {f:'UNDRR',t:'PSC',     type:'AUTH', chains:[],            src:'Sendai monitor (Canada national focal point)'},
@@ -856,6 +891,167 @@ const GLOSSARY = [
   {a:'SUPREME', en:'Surveillance & Prévention des Effets sur la Santé des Vagues de Chaleur — INSPQ', fr:'SUPREME', d:'Quebec heat-health surveillance system (INSPQ).'},
 ];
 
+/* ---------- FULL_NAMES: hover-friendly expansions for acronymic node labels ---------- */
+const FULL_NAMES = {
+  /* Tier 1A */
+  'WMO':'World Meteorological Organization — Regional Association IV (N. America, C. America & Caribbean)',
+  'UNDRR':'UN Office for Disaster Risk Reduction · Sendai Framework Monitor',
+  'CREWS':'Climate Risk & Early Warning Systems Initiative',
+  'SOFF':'Systematic Observations Financing Facility',
+  'ARCTIC':'Arctic Council — Emergency Prevention, Preparedness & Response Working Group',
+  /* Tier 1B cross-border */
+  'NWS':'NOAA / National Weather Service (United States)',
+  'NHC':'National Hurricane Center — Miami (NOAA/NWS)',
+  'NTWC':'National Tsunami Warning Center — Palmer, Alaska (NOAA) — sole authority for all Canadian coasts since 1 Oct 2013',
+  'USGS':'United States Geological Survey · ShakeAlert software partner & Landsat operator',
+  'ESA':'European Space Agency · Copernicus Sentinel programme',
+  'NASA':'National Aeronautics & Space Administration (United States)',
+  'ICAO':'International Civil Aviation Organization',
+  'IMO':'International Maritime Organization',
+  'CHART':'International Charter on Space and Major Disasters',
+  /* EO cluster */
+  'EO-CLUSTER':'Earth Observation & In-Situ Sensing Substrate',
+  'RCM':'RADARSAT Constellation Mission (Canadian Space Agency)',
+  'RS2':'RADARSAT-2 (MDA Space, CSA priority access)',
+  'SENT':'Sentinel-1 & Sentinel-3 (ESA Copernicus)',
+  'MODVIIRS':'MODIS · VIIRS · Landsat (NASA / NOAA / USGS)',
+  'RADAR':'ECCC Weather Radar Network + Automated Weather Observing System (AWOS)',
+  'CNSN':'Canadian National Seismograph Network + DART tsunami buoys + tide gauges',
+  'BUOY':'Marine Weather Buoys + Voluntary Observing Ships',
+  'AERO-OBS':'Airport AWOS + Pilot Reports (PIREPs)',
+  'IQ-OBS':'Indigenous Knowledge · Inuit Qaujimajatuqangit observational substrate',
+  /* Tier 2 federal forecasting */
+  'ECCC-MTL-CLUSTER':'Environment and Climate Change Canada — Montréal operational cluster',
+  'CMC':'Canadian Meteorological Centre · WMO RSMC Montréal (Environmental Emergency Response) · Montréal VAAC — Dorval, QC',
+  'QSPC':'Quebec Storm Prediction Centre + Canadian Meteorological Aviation Centre East — 305 René-Lévesque O., Montréal',
+  'STLAW':'ECCC Centre St-Laurent (Aquatic Contaminants, Water Hydrology) + Biosphère — Montréal',
+  'PYSPC':'Pacific & Yukon Storm Prediction Centre — Vancouver',
+  'PASPC':'Prairie & Arctic Storm Prediction Centre — Edmonton',
+  'OSPC':'Ontario Storm Prediction Centre — Toronto',
+  'ASPC':'Atlantic Storm Prediction Centre — Dartmouth, NS (co-located with CHC)',
+  'CHC':'Canadian Hurricane Centre — Dartmouth, NS',
+  'CIS':'Canadian Ice Service — Ottawa',
+  'EQC':'NRCan Earthquakes Canada / Canadian Hazards Information Service',
+  'EEW':'NRCan Earthquake Early Warning System (operational BC May 2024; ON/QC 27 Nov 2025; runs USGS ShakeAlert software)',
+  'CFS':'NRCan Canadian Forest Service · Canadian Wildland Fire Information System (CWFIS)',
+  'CCMEO':'NRCan Canada Centre for Mapping & Earth Observation · Emergency Geomatics Service (EGS)',
+  'CSA':'Canadian Space Agency — Saint-Hubert',
+  'WFSAT':'WildFireSat — Spire/OroraTech prime contract terminated 23 Apr 2026; CSA/NRCan/ECCC re-procurement, 2029 target',
+  'WSC':'Water Survey of Canada — ECCC hydrometric service',
+  'CHS':'DFO Canadian Hydrographic Service',
+  'HC':'Health Canada — Air Quality Health Index (AQHI) national co-lead',
+  'PHAC':'Public Health Agency of Canada',
+  'CCCS':'Canadian Centre for Climate Services (ECCC) — Toronto',
+  'ONC':'Ocean Networks Canada — University of Victoria · NEPTUNE / VENUS cabled observatories',
+  'CTBTO':'Comprehensive Nuclear-Test-Ban Treaty Organization · hydroacoustic network',
+  /* Tier 3 federal coordination */
+  'PSC':'Public Safety Canada · Government Operations Centre (GOC)',
+  'PSC-REG':'Public Safety Canada — 5 Regional Offices (Pacific, Prairies, Ontario, Quebec, Atlantic)',
+  'ISC':'Indigenous Services Canada · Emergency Management Assistance Program (EMAP)',
+  'ISC-REG':'ISC Regional Emergency Management Coordinators',
+  'CJOC':'DND Canadian Joint Operations Command · Op LENTUS domestic-operations framework',
+  'CCG-MCTS':'CCG Marine Communications & Traffic Services (12 centres)',
+  'JRCC-V':'Joint Rescue Coordination Centre Victoria',
+  'JRCC-T':'Joint Rescue Coordination Centre Trenton (with RCC Quebec sub-centre)',
+  'JRCC-H':'Joint Rescue Coordination Centre Halifax',
+  'NAVCAN':'NAV CANADA — Air Navigation Service provider · 4 Flight Information Centres · 2 Meteorological Watch Offices',
+  'TC':'Transport Canada — civil aviation & marine safety regulator',
+  'CRTC':'Canadian Radio-television & Telecommunications Commission',
+  'PEL':'Pelmorex Communications Inc. — operator of NAAD System',
+  'CRC':'Canadian Red Cross',
+  'CIFFC':'Canadian Interagency Forest Fire Centre — Winnipeg',
+  'AFN':'Assembly of First Nations',
+  'ITK':'Inuit Tapiriit Kanatami · Inuit Circumpolar Council · Métis National Council',
+  /* Tier 4 PT — provincial headers */
+  'PT-YT':'Yukon', 'PT-NT':'Northwest Territories', 'PT-NU':'Nunavut',
+  'PT-BC':'British Columbia', 'PT-AB':'Alberta', 'PT-SK':'Saskatchewan',
+  'PT-MB':'Manitoba', 'PT-ON':'Ontario', 'PT-QC':'Québec',
+  'PT-NB':'New Brunswick', 'PT-NS':'Nova Scotia', 'PT-PE':'Prince Edward Island',
+  'PT-NL':'Newfoundland and Labrador',
+  /* Tier 4 PT entities */
+  'YT-EMO':'Emergency Measures Organization — Yukon',
+  'YT-WF':'Yukon Wildland Fire Management',
+  'YT-HSS':'Yukon Department of Health & Social Services',
+  'NT-EMO':'NWT Emergency Management Organization (Municipal & Community Affairs)',
+  'NT-WF':'NWT ENR Forest Management Division',
+  'NT-HSS':'NWT Health and Social Services Authority',
+  'NU-NEMO':'Nunavut Emergency Management Organization',
+  'NU-CGS':'Nunavut Community & Government Services',
+  'NU-HEALTH':'Nunavut Department of Health',
+  'BC-EMCR':'BC Ministry of Emergency Management & Climate Readiness (renamed from EMBC 2022)',
+  'BC-BCWS':'BC Wildfire Service (Ministry of Forests)',
+  'BC-RFC':'BC River Forecast Centre (Ministry of Forests)',
+  'BC-CDC':'BC Centre for Disease Control',
+  'AB-AEMA':'Alberta Emergency Management Agency',
+  'AB-WF':'Alberta Wildfire (Ministry of Forestry & Parks)',
+  'AB-RFC':'Alberta River Forecast Centre (Environment & Protected Areas)',
+  'SK-SPSA':'Saskatchewan Public Safety Agency',
+  'SK-WF':'SPSA Wildfire Management',
+  'SK-WSA':'Saskatchewan Water Security Agency',
+  'MB-EMO':'Manitoba Emergency Management Organization',
+  'MB-WF':'Manitoba Wildfire Service (Natural Resources & Northern Development)',
+  'MB-HFC':'Manitoba Hydrologic Forecast Centre',
+  'ON-EMO':'Emergency Management Ontario / Provincial EOC (Treasury Board Secretariat since 24 Jun 2022)',
+  'ON-AFFES':'Ontario Aviation, Forest Fire & Emergency Services (MNR)',
+  'ON-SWFC':'Ontario Surface Water Monitoring Centre + 36 Conservation Authorities',
+  'ON-MOH':'Ontario Ministry of Health + Public Health Ontario',
+  'QC-MSP':'Ministère de la Sécurité publique du Québec · Direction générale de la sécurité civile et de la sécurité incendie · Centre des opérations gouvernementales',
+  'QC-SOPFEU':'Société de protection des forêts contre le feu — transferred to MSI 1 Jan 2025 (Fire Safety Act s.150.1)',
+  'QC-CEHQ':'MELCCFP — Direction de l’expertise hydrique (CEHQ branding retired)',
+  'QC-MSSS':'Ministère de la Santé et des Services sociaux + INSPQ (SUPREME surveillance)',
+  'NB-NBEMO':'New Brunswick Emergency Measures Organization',
+  'NB-WF':'NB DNRED Forest Fire Management',
+  'NB-RWFC':'NB River Watch / Vigilance des cours d’eau',
+  'NS-EMO':'Nova Scotia Emergency Management Office',
+  'NS-DNRR':'NS Department of Natural Resources & Renewables Wildfire Service',
+  'NS-HEALTH':'Nova Scotia Health Authority',
+  'PE-EMO':'PEI Emergency Measures Organization',
+  'PE-WF':'PEI Forests, Fish & Wildlife Division',
+  'PE-HEALTH':'Health PEI',
+  'NL-NLEMO':'NL Provincial Emergency Operations Centre',
+  'NL-WF':'NL Wildfire Operations Section (DFFA)',
+  'NL-WRMD':'NL Water Resources Management Division',
+  /* Tier 5 sub-national */
+  'NAN':'Nishnawbe Aski Nation — Joint Command structure for 49 First Nations (Treaties 5 + 9, Ontario)',
+  'FNESS':'First Nations’ Emergency Services Society (British Columbia)',
+  'TCES':'Tribal Chiefs Emergency Services (Alberta · Treaty 6/8)',
+  'SKFN':'Saskatchewan First Nations Emergency Management (FSIN-affiliated)',
+  'CA-ON':'Conservation Authorities (Ontario) — 36 watershed-based regulators under the Conservation Authorities Act',
+  'HQ':'Hydro-Québec — major utility · SOPFEU co-funder · EEW Technical Partner',
+  'BCHY':'BC Hydro',
+  'MBHY':'Manitoba Hydro',
+  'FNHA':'First Nations Health Authority (BC) — BC HARS partner',
+  'SIKU':'SIKU / SmartICE — Inuit-led sea-ice observation platforms',
+  'MARPAC':'CAF Maritime Forces Pacific Operations Centre — Esquimalt · tsunami-message relay',
+  'PENS':'BC Provincial Emergency Notification System — automated cascade parallel to Alert Ready',
+  /* Tier 6 muni */
+  'M-MTL':'Centre de sécurité civile de la Ville de Montréal',
+  'M-TOR':'Toronto Office of Emergency Management',
+  'M-VAN':'Vancouver Emergency Management Agency',
+  'M-CGY':'Calgary Emergency Management Agency',
+  'M-OTT':'Ottawa Office of Emergency Management',
+  'M-EDM':'Edmonton Office of Emergency Management',
+  'M-WPG':'Winnipeg Office of Emergency Management',
+  'M-QC':'Bureau de la sécurité civile · Ville de Québec',
+  'M-HFX':'Halifax Regional Municipality Emergency Management',
+  /* Tier 7 dissemination */
+  'NAAD':'National Alert Aggregation & Dissemination System (Pelmorex)',
+  'ALERTRDY':'Alert Ready / En Alerte — public brand of NPAS',
+  'WPAS':'Wireless Public Alerting System — LTE Cell Broadcast (CRTC 2017-91)',
+  'BROADCAST':'Mandatory broadcasters · cable / satellite BDUs (CRTC 2014-444)',
+  'CMB':'CCG Continuous Marine Broadcast — VHF Ch.16, 2182 kHz, NAVTEX, SafetyNET / SafetyCast',
+  'FIC':'NAV CANADA Flight Information Centres — Kamloops, Edmonton, London, Québec (bilingual)',
+  'INDIG_CH':'Indigenous parallel channels — community FM, NAN Police door-to-door, hamlet HF/VHF, satellite phone trees',
+  /* Tier 8 end users */
+  'PUBLIC':'General public',
+  'INDIG':'Indigenous & remote communities',
+  'EEWTP':'EEW Technical Partners — transit, hospitals, gas/electric utilities, bridges, tunnels, school boards',
+  'MARINERS':'Mariners — commercial, fishing, recreational',
+  'PILOTS':'Pilots & Air Traffic Control',
+  'FRRESP':'First Responders — police, fire, EMS',
+  'INDUSTRY':'Industry & Critical Infrastructure operators',
+};
+
 /* ============================================================
    Render
    ============================================================ */
@@ -994,9 +1190,16 @@ NODES.filter(n=>!n.isCluster).forEach(n=>{
     'font-family':'Fraunces',
     fill: n.isHeader ? '#1a1208' : C.ink,
   });
-  // Truncate / break if too long
+  // Truncate / break if too long — apply textLength when estimated width exceeds box
   const enText = n.en || '';
   en.textContent = enText;
+  const fontSize = n.isHeader ? 11 : 12;
+  const avgChar = fontSize * 0.55;
+  const available = n.w - 14;
+  if(enText.length * avgChar > available){
+    en.setAttribute('textLength', Math.max(40, available));
+    en.setAttribute('lengthAdjust', 'spacingAndGlyphs');
+  }
   g.appendChild(en);
 
   // FR text
@@ -1007,6 +1210,10 @@ NODES.filter(n=>!n.isCluster).forEach(n=>{
       'font-family':'Fraunces', fill: C.inkDim,
     });
     fr.textContent = n.fr;
+    if(n.fr.length * 10 * 0.55 > n.w - 14){
+      fr.setAttribute('textLength', Math.max(40, n.w - 14));
+      fr.setAttribute('lengthAdjust','spacingAndGlyphs');
+    }
     g.appendChild(fr);
   }
 
@@ -1018,6 +1225,10 @@ NODES.filter(n=>!n.isCluster).forEach(n=>{
       'font-size': 8, 'font-family':'JetBrains Mono', fill: C.inkDim,
     });
     code.textContent = n.code;
+    if(n.code.length * 8 * 0.6 > n.w - 10){
+      code.setAttribute('textLength', Math.max(30, n.w - 10));
+      code.setAttribute('lengthAdjust','spacingAndGlyphs');
+    }
     g.appendChild(code);
   }
 
@@ -1162,32 +1373,25 @@ function showDetailPanel(id){
     const c = CONNECTIONS[i];
     if(c.f === id) out.push(c); else inn.push(c);
   });
-  const chainGroup = (arr, dir) => {
-    const byChain = {};
-    arr.forEach(c=>{
-      const chains = (c.chains && c.chains.length) ? c.chains : ['—'];
-      chains.forEach(ch => { (byChain[ch] = byChain[ch]||[]).push(c); });
-    });
-    let html = '';
-    Object.keys(byChain).sort().forEach(ch=>{
-      html += '<div style="font-family:JetBrains Mono;font-size:9px;color:var(--copper);margin-top:6px;letter-spacing:.06em;">CHAIN '+ch+'</div>';
-      byChain[ch].forEach(c=>{
-        const other = (c.f===id) ? NODES_BY_ID[c.t] : NODES_BY_ID[c.f];
-        if(!other) return;
-        const arrow = dir==='out' ? '→' : '←';
-        html += '<div class="conn-row '+dir+'">'+arrow+' <span class="target">'+other.en+'</span> <span class="chains">'+c.type+'</span><span class="src">'+c.src+'</span></div>';
-      });
-    });
-    return html;
+  const renderList = (arr, dir) => {
+    return arr.map(c=>{
+      const other = (c.f===id) ? NODES_BY_ID[c.t] : NODES_BY_ID[c.f];
+      if(!other) return '';
+      const arrow = dir==='out' ? '→' : '←';
+      const otherName = FULL_NAMES[other.id] || other.en;
+      const chains = (c.chains && c.chains.length) ? c.chains.join(' · ') : '—';
+      return '<div class="conn-row '+dir+'">'+arrow+' <span class="target">'+otherName+'</span> <span class="chains">'+c.type+' · chains '+chains+'</span><span class="src">'+c.src+'</span></div>';
+    }).join('');
   };
+  const fullName = FULL_NAMES[n.id] || n.en;
   detailBody.innerHTML =
-    '<h2>'+(n.en||'')+'</h2>'+
+    '<h2>'+fullName+'</h2>'+
     (n.fr?'<span class="fr">'+n.fr+'</span>':'')+
     (n.code?'<div class="meta-line">'+n.code+'</div>':'')+
     '<div class="meta-line">'+ (n.pillar?n.pillar.toUpperCase():'') + (n.jur?' · '+n.jur:'') +'</div>'+
     (n.mandate?'<p class="mandate">'+n.mandate+'</p>':'')+
-    (out.length? '<h3>Outgoing ('+out.length+')</h3>'+chainGroup(out,'out'):'')+
-    (inn.length? '<h3>Incoming ('+inn.length+')</h3>'+chainGroup(inn,'in'):'');
+    (out.length? '<h3>Outgoing ('+out.length+')</h3>'+renderList(out,'out'):'')+
+    (inn.length? '<h3>Incoming ('+inn.length+')</h3>'+renderList(inn,'in'):'');
   detailPanel.classList.add('open');
 }
 
@@ -1197,7 +1401,7 @@ document.querySelectorAll('.node').forEach(el=>{
   el.addEventListener('mouseenter', e=>{
     if(el.classList.contains('cluster')) return;
     const n = NODES_BY_ID[el.dataset.id]; if(!n) return;
-    tooltip.innerHTML = '<strong>'+(n.en||'')+'</strong>';
+    tooltip.innerHTML = '<strong>'+(FULL_NAMES[n.id] || n.en)+'</strong>';
     tooltip.style.display = 'block';
   });
   el.addEventListener('mousemove', e=>{
@@ -1267,7 +1471,7 @@ document.getElementById('legend-toggle').addEventListener('click', ()=>{
 /* ============================================================
    Pan & Zoom
    ============================================================ */
-let vb = {x:0, y:0, w:1600, h:1990};
+let vb = {x:0, y:0, w:1600, h:2190};
 function applyVB(){ svg.setAttribute('viewBox', vb.x+' '+vb.y+' '+vb.w+' '+vb.h); }
 
 let isPanning = false, panStart = null, vbStart = null;
@@ -1296,7 +1500,7 @@ svg.addEventListener('wheel', e=>{
   const factor = e.deltaY > 0 ? 1.12 : 0.89;
   vb.w *= factor; vb.h *= factor;
   vb.w = Math.max(200, Math.min(3200, vb.w));
-  vb.h = Math.max(275, Math.min(3980, vb.h));
+  vb.h = Math.max(275, Math.min(4380, vb.h));
   vb.x = px - (mx / r.width)  * vb.w;
   vb.y = py - (my / r.height) * vb.h;
   applyVB();
@@ -1315,7 +1519,7 @@ document.getElementById('zoom-out').addEventListener('click', ()=>{
   applyVB();
 });
 document.getElementById('zoom-fit').addEventListener('click', ()=>{
-  vb = {x:0,y:0,w:1600,h:1990}; applyVB();
+  vb = {x:0,y:0,w:1600,h:2190}; applyVB();
 });
 
 /* touch pan/zoom */
@@ -1341,7 +1545,7 @@ svg.addEventListener('touchmove', e=>{
     const px = vbStart.x + (mx / r.width) * vbStart.w;
     const py = vbStart.y + (my / r.height) * vbStart.h;
     vb.w = Math.max(200, Math.min(3200, vbStart.w * factor));
-    vb.h = Math.max(275, Math.min(3980, vbStart.h * factor));
+    vb.h = Math.max(275, Math.min(4380, vbStart.h * factor));
     vb.x = px - (mx / r.width) * vb.w;
     vb.y = py - (my / r.height) * vb.h;
     applyVB();
